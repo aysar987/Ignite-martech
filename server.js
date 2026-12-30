@@ -1,10 +1,15 @@
-// Menyatukan API tiruan (Gabriel) dengan simulator percakapan.
+// Menyatukan API tiruan (Gabriel), simulator percakapan, dan dashboard funnel.
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const E = require('./api-tiruan/engine');
 const { buatServer } = require('./api-tiruan/server');
 const { buatAgent } = require('./agent/percakapan');
+
+const DASHBOARD = {
+  '/dashboard': ['dashboard.html', 'text/html'],
+  '/data_simulasi.js': ['data_simulasi.js', 'text/javascript'],
+};
 
 function buatAplikasi() {
   const db = E.buatData();
@@ -19,6 +24,11 @@ function buatAplikasi() {
     if (req.method === 'GET' && pathname === '/chat') {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       return res.end(fs.readFileSync(path.join(__dirname, 'chat.html')));
+    }
+    if (req.method === 'GET' && Object.hasOwn(DASHBOARD, pathname)) {
+      const [berkas, tipe] = DASHBOARD[pathname];
+      res.writeHead(200, { 'Content-Type': `${tipe}; charset=utf-8` });
+      return res.end(fs.readFileSync(path.join(__dirname, 'data-dashboard', berkas)));
     }
     if (req.method === 'GET' && pathname === '/api/tiket') return jawab(200, db.tiket);
     if (req.method !== 'POST' || !['/api/chat', '/api/chat/ingatkan', '/api/chat/kembalikan', '/api/tiket'].includes(pathname)) return api.emit('request', req, res);
@@ -40,6 +50,6 @@ function buatAplikasi() {
 
 if (require.main === module) {
   const port = Number(process.env.PORT) || 3000;
-  buatAplikasi().listen(port, '127.0.0.1', () => console.log(`Chat: http://localhost:${port}/chat\nAPI : http://localhost:${port}/`));
+  buatAplikasi().listen(port, '127.0.0.1', () => console.log(`Chat: http://localhost:${port}/chat\nDashboard: http://localhost:${port}/dashboard\nAPI : http://localhost:${port}/`));
 }
 module.exports = { buatAplikasi };

@@ -6,7 +6,7 @@ Pendamping WhatsApp untuk SimInvest, Martech Hackathon 2026 (1ENGAGE x Meta).
 ## Menjalankan
 Butuh Node.js 20 ke atas. Tidak ada paket yang perlu dipasang.
 
-    npm start     # chat: http://localhost:3000/chat   API: http://localhost:3000/
+    npm start     # chat: http://localhost:3000/chat   dashboard: http://localhost:3000/dashboard   API: http://localhost:3000/
     npm test      # semua uji
 
 ## Isi
@@ -19,14 +19,19 @@ Butuh Node.js 20 ke atas. Tidak ada paket yang perlu dipasang.
 | `agent/connectors.md` | Tool agent dan alamat API-nya | Aysar dan Gabriel |
 | `agent/percakapan.js` | Simulator alur percakapan | Aysar |
 | `uji/pertanyaan-uji.csv` | 125 pertanyaan uji | Aysar |
-| `server.js`, `chat.html` | Menyatukan API dan simulator dalam satu alamat | Aysar |
+| `data-dashboard/` | Data simulasi 3 kelompok x 1.000 orang dan dashboard funnel | Informatika 3 |
+| `uji-latihan-beli/` | Panduan, lembar catatan, dan rekap uji prototipe Latihan Beli | Informatika 3 |
+| `server.js`, `chat.html` | Menyatukan API, simulator, dan dashboard dalam satu alamat | Aysar |
 
 ## Urutan demo (Tabel 14 proposal)
 1. **KYC dipulihkan:** pilih `u_8841`, tulis "kenapa ditolak?", tekan "Sudah kuperbaiki", lalu "KYC disetujui".
 2. **Jembatan Aktivasi:** pilih `u_5530`, tulis "nanti habis gajian", pilih tanggal, tekan "Kirim pengingat sekarang" (ditahan). Tekan "Maju 1 hari" sampai tanggalnya, lalu kirim lagi.
 3. **Latihan Beli:** pilih `u_7712`, tanya "saham apa yang bagus?" dan "pasti untung, kan?" (ditolak), lalu "Coba Latihan Beli".
 
+Buka `/dashboard` di tab kedua. Setiap perubahan tahap pengguna demo muncul di sana dalam sekitar 2 detik.
+
 ## Batas yang perlu diketahui
+- Angka dashboard adalah data simulasi dari asumsi tim (lihat `data-dashboard/buat_data.py`), bukan hasil pilot. Setelah skrip itu diubah, jalankan `python data-dashboard/buat_data.py`.
 - Simulator memakai aturan kata kunci, **bukan AI**. Fungsinya menguji alur, batasan, dan sambungan API.
 - 125 pertanyaan uji lulus karena aturannya disusun bersama pertanyaan itu. Pada 20 kalimat baru yang belum pernah dilihat, simulator hanya mengenali 6. Kalimat yang tidak dikenali ditawari CS. Jadi hasil uji ini **bukan** ukuran akurasi agent.
 - Di Meta Business Agent, 125 pertanyaan ini harus dijalankan ulang dan jawabannya dinilai manusia.
