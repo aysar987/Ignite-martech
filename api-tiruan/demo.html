@@ -1,32 +1,41 @@
 <!doctype html>
-<html lang="id"><meta charset="utf-8"><title>Ignite Agent - API tiruan</title>
+<html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ignite Agent: API tiruan</title>
+<link rel="stylesheet" href="/ui/font.css"><link rel="stylesheet" href="/ui/gaya.css">
 <style>
-body{font-family:system-ui,sans-serif;margin:24px;max-width:1000px;color:#17212b}
-h1{margin:0;font-size:22px}small{color:#666}
-table{border-collapse:collapse;width:100%;margin:12px 0 20px;font-size:13px}
-th,td{border:1px solid #ccd;padding:6px 8px;text-align:left;vertical-align:top}th{background:#eef3f5}
-button{padding:7px 12px;margin-right:6px;cursor:pointer}
-pre{background:#f4f6f8;padding:12px;font-size:12px;white-space:pre-wrap}
-.label{display:inline-block;background:#fff3c4;padding:2px 8px;border-radius:4px;font-size:12px}
+body{margin:0;font-family:Figtree,system-ui,sans-serif}
+main{max-width:1240px;margin:auto;padding:32px 24px 48px}
+h1{margin:0 0 6px;font-size:34px;line-height:1.15;font-weight:580}h2{font-size:20px;font-weight:620;margin:36px 0 8px}
+.aksi{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 8px}
+.aksi button{padding:10px 15px;min-height:42px;border:1px solid #7f9d94;border-radius:10px;background:#fff;cursor:pointer}.aksi button:hover{background:#dfeae5}
+.gulir{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:11px 16px 11px 0;text-align:left;vertical-align:top;border-bottom:1px solid #cfdcd6}th{font-size:14px;font-weight:500;color:#4d625c;white-space:nowrap}
+td:first-child{font-weight:620;white-space:nowrap}
+pre{background:#0b3a33;color:#dff3eb;padding:18px;border-radius:12px;font-size:14px;white-space:pre-wrap;margin:0}
+#status{font-weight:650}#status.gangguan{color:#a33a12}
 </style>
-<h1>Ignite Agent: API tiruan dan mesin tahap</h1>
-<p><span class="label">Data simulasi, tidak ada pesan yang benar-benar dikirim</span></p>
-<p>Status aplikasi: <b id="status"></b></p>
+<header class="kepala"><div><strong>Ignite Agent</strong><nav aria-label="Halaman"><a href="/chat">Percakapan</a><a href="/dashboard">Dashboard</a><a href="/" aria-current="page">API</a></nav><small>Data simulasi. Tidak ada pesan yang benar-benar dikirim.</small></div></header>
+<main>
+<h1>API tiruan dan mesin tahap</h1>
+<p>Status aplikasi SimInvest: <span id="status"></span></p>
+<div class="aksi">
 <button onclick="sistem('gangguan')">Mode gangguan</button>
 <button onclick="sistem('normal')">Kembali normal</button>
 <button onclick="gagal()">Simulasikan WhatsApp gagal (cadangan SMS)</button>
-<table><thead><tr><th>id_samaran</th><th>tahap</th><th>kode_alasan</th><th>dana_masuk</th><th>izin utility / marketing</th><th>aksi Ignite Agent</th></tr></thead><tbody id="pengguna"></tbody></table>
-<b>Kotak keluar (simulasi)</b>
-<table><thead><tr><th>id</th><th>kanal</th><th>id_samaran</th><th>teks</th></tr></thead><tbody id="keluar"></tbody></table>
-<b>Contoh respons GET /api/pengguna/u_8841/status</b>
+</div>
+<h2>Pengguna demo</h2>
+<div class="gulir"><table><thead><tr><th>id_samaran</th><th>tahap</th><th>kode_alasan</th><th>dana_masuk</th><th>izin utility / marketing</th><th>aksi Ignite Agent</th></tr></thead><tbody id="pengguna"></tbody></table></div>
+<h2>Kotak keluar (simulasi)</h2>
+<div class="gulir"><table><thead><tr><th>id</th><th>kanal</th><th>id_samaran</th><th>teks</th></tr></thead><tbody id="keluar"></tbody></table></div>
+<h2>Respons GET /api/pengguna/u_8841/status</h2>
 <pre id="contoh"></pre>
+</main>
 <script>
 const ambil = (u, isi) => fetch(u, isi ? { method: 'POST', body: JSON.stringify(isi) } : undefined).then((r) => r.json());
 const sel = (nilai) => { const td = document.createElement('td'); td.textContent = nilai; return td; };
 const baris = (kolom) => { const tr = document.createElement('tr'); tr.append(...kolom.map(sel)); return tr; };
 async function muat() {
   const orang = await ambil('/api/pengguna');
-  document.getElementById('status').textContent = orang[0].status_aplikasi;
+  document.getElementById('status').textContent = document.getElementById('status').className = orang[0].status_aplikasi;
   const isi = await Promise.all(orang.map(async (p) => {
     const a = await ambil(`/api/pengguna/${p.id_samaran}/aksi`);
     return baris([p.id_samaran, p.tahap, p.kode_alasan ?? '-', p.dana_masuk ? 'ya' : 'tidak',

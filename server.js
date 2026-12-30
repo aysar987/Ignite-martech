@@ -6,9 +6,12 @@ const E = require('./api-tiruan/engine');
 const { buatServer } = require('./api-tiruan/server');
 const { buatAgent } = require('./agent/percakapan');
 
-const DASHBOARD = {
-  '/dashboard': ['dashboard.html', 'text/html'],
-  '/data_simulasi.js': ['data_simulasi.js', 'text/javascript'],
+const BERKAS = {
+  '/dashboard': ['data-dashboard/dashboard.html', 'text/html'],
+  '/data_simulasi.js': ['data-dashboard/data_simulasi.js', 'text/javascript'],
+  '/ui/gaya.css': ['ui/gaya.css', 'text/css'],
+  '/ui/font.css': ['ui/font.css', 'text/css'],
+  '/ui/funnel.js': ['ui/funnel.js', 'text/javascript'],
 };
 
 function buatAplikasi() {
@@ -25,10 +28,10 @@ function buatAplikasi() {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       return res.end(fs.readFileSync(path.join(__dirname, 'chat.html')));
     }
-    if (req.method === 'GET' && Object.hasOwn(DASHBOARD, pathname)) {
-      const [berkas, tipe] = DASHBOARD[pathname];
+    if (req.method === 'GET' && Object.hasOwn(BERKAS, pathname)) {
+      const [berkas, tipe] = BERKAS[pathname];
       res.writeHead(200, { 'Content-Type': `${tipe}; charset=utf-8` });
-      return res.end(fs.readFileSync(path.join(__dirname, 'data-dashboard', berkas)));
+      return res.end(fs.readFileSync(path.join(__dirname, berkas)));
     }
     if (req.method === 'GET' && pathname === '/api/tiket') return jawab(200, db.tiket);
     if (req.method !== 'POST' || !['/api/chat', '/api/chat/ingatkan', '/api/chat/kembalikan', '/api/tiket'].includes(pathname)) return api.emit('request', req, res);

@@ -26,3 +26,16 @@ test('Dashboard dan datanya disajikan server', async (t) => {
   assert.match(await halaman.text(), /DATA SIMULASI/);
   assert.strictEqual(await (await fetch(`${alamat}/data_simulasi.js`)).text(), skrip);
 });
+
+test('Semua gaya dan skrip yang dirujuk halaman bisa diambil', async (t) => {
+  const server = buatAplikasi().listen(0, '127.0.0.1');
+  t.after(() => server.close());
+  await new Promise((r) => server.once('listening', r));
+  const alamat = `http://127.0.0.1:${server.address().port}`;
+  for (const jalur of ['/', '/chat', '/dashboard']) {
+    const isi = await (await fetch(alamat + jalur)).text();
+    const rujukan = [...isi.matchAll(/(?:<link[^>]+href|<script src|<a href)="([^"]+)"/g)].map((m) => m[1]);
+    assert.ok(rujukan.length >= 5, jalur);
+    for (const r of rujukan) assert.strictEqual((await fetch(new URL(r, alamat + jalur))).status, 200, `${jalur} -> ${r}`);
+  }
+});

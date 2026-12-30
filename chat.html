@@ -1,52 +1,397 @@
 <!doctype html>
-<html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Ignite Agent - Simulator percakapan</title>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ignite Agent: demo percakapan</title>
+<link rel="stylesheet" href="ui/font.css">
+<link rel="stylesheet" href="ui/gaya.css">
 <style>
-*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:#eef1f4;color:#17212b}
-main{max-width:1000px;margin:20px auto;display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:20px;padding:0 16px}
-@media(max-width:760px){main{grid-template-columns:1fr}}
-.hp{background:#efe9e1;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;height:680px;border:1px solid #cfd6dc}
-.kop{background:#0b6b5c;color:#fff;padding:12px 16px}.kop b{display:block;font-size:16px}
-#layar{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
-.g{max-width:85%;padding:8px 11px;border-radius:10px;background:#fff;white-space:pre-wrap}.u{align-self:flex-end;background:#d9f5cf}.i{align-self:center;background:#dfe6ec;font-size:12px}
-.k{margin-top:6px;border-top:1px solid #e3e7ea;padding-top:6px}.k div:before{content:'○ ';color:#8a96a1}.k .ok:before{content:'✓ ';color:#0f8c78}
-.t{display:flex;flex-wrap:wrap;gap:6px}.t button{background:#fff;border:1px solid #0f8c78;color:#0b6b5c;border-radius:16px;padding:6px 12px}
-form{display:flex;gap:8px;padding:10px;background:#f6f6f6}input{flex:1;min-width:0;padding:9px 12px;border:1px solid #cfd6dc;border-radius:18px;font:inherit}
-button{font:inherit;cursor:pointer}form button{background:#0b6b5c;color:#fff;border:0;border-radius:18px;padding:0 16px}
-section{background:#fff;border-radius:12px;padding:16px;border:1px solid #dde3e8;margin-bottom:14px}h2{font-size:15px;margin:0 0 8px}
-select,.p button{font:inherit;padding:7px 10px;margin:0 6px 6px 0;border:1px solid #b9c3cc;border-radius:6px;background:#f7f9fa}
-pre{margin:0;background:#f4f6f8;padding:10px;font-size:12px;white-space:pre-wrap;border-radius:6px}.l{background:#fff3c4;padding:2px 8px;border-radius:4px;font-size:12px}
+body { background: var(--hutan); color: #fff; }
+main { max-width: 1240px; margin: auto; padding: 12px 24px 40px; display: grid; grid-template-columns: 384px minmax(0, 1fr); gap: 64px; align-items: start; }
+
+/* HP */
+.hp { position: relative; height: min(780px, calc(100vh - 92px)); min-height: 600px; border: 7px solid #051f1b; border-radius: 44px; overflow: hidden; background: #dfe9e4; color: var(--tinta); }
+.obrolan { height: 100%; display: flex; flex-direction: column; }
+.kontak { background: #0a5c4d; color: #fff; padding: 20px 22px 12px; line-height: 1.3; }
+.kontak b { display: block; font-size: 18px; font-weight: 620; }
+.kontak span { font-size: 13px; color: #cfe9df; }
+#layar { flex: 1; overflow: auto; }
+.isi { display: flex; flex-direction: column; gap: 8px; padding: 14px 12px; min-height: 100%; justify-content: flex-end; }
+.pesan { max-width: 86%; align-self: flex-start; display: grid; gap: 3px; }
+.gelembung { background: #fff; border-radius: 4px 14px 14px 14px; padding: 8px 12px; font-size: 15px; line-height: 1.42; overflow-wrap: anywhere; white-space: pre-line; }
+.gelembung time { float: right; margin: 6px 0 0 10px; font-size: 12px; color: #5d706a; }
+.pesan.aku { align-self: flex-end; }
+.aku .gelembung { background: #cdeec4; border-radius: 14px 4px 14px 14px; }
+.catatan { align-self: center; max-width: 92%; text-align: center; font-size: 13px; background: #c9d9d2; color: #23403a; padding: 5px 12px; border-radius: 10px; }
+.kartu { list-style: none; margin: 10px 0 2px; padding: 0; }
+.kartu li { position: relative; padding: 0 0 10px 28px; color: #5d706a; }
+.kartu li::before { content: ""; position: absolute; left: 2px; top: 4px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 2px #9db1aa; z-index: 1; }
+.kartu li:not(:last-child)::after { content: ""; position: absolute; left: 8px; top: 14px; bottom: -4px; width: 2px; background: #d3dfda; }
+.kartu .ok { color: var(--tinta); }
+.kartu .ok::before { background: var(--teal); box-shadow: none; }
+.kartu .ok:not(:last-child)::after { background: var(--teal); }
+.kartu .kini { color: var(--tinta); font-weight: 650; }
+.kartu .kini::before { box-shadow: inset 0 0 0 4px #d9860f; }
+.balasan { display: grid; gap: 3px; }
+.balasan button { background: #fff; border: 0; border-radius: 10px; padding: 10px; min-height: 42px; color: #086355; font-weight: 600; font-size: 15px; }
+.balasan button:hover { background: #eaf6f1; }
+.mengetik { display: flex; gap: 5px; padding: 14px; }
+.mengetik i { width: 7px; height: 7px; border-radius: 50%; background: #6d827b; animation: ketik 1s infinite; }
+.mengetik i:nth-child(2) { animation-delay: .15s; } .mengetik i:nth-child(3) { animation-delay: .3s; }
+@keyframes ketik { 40% { transform: translateY(-4px); } 0%, 80% { transform: none; } }
+.coba { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px 0; }
+.coba button { flex: none; border: 1px solid #86a69b; background: transparent; border-radius: 18px; padding: 6px 11px; font-size: 14px; color: #134a40; }
+.coba button:hover { background: #fff; }
+.tulis { display: flex; gap: 8px; padding: 10px 12px 18px; }
+.tulis input { flex: 1; min-width: 0; border: 0; border-radius: 22px; padding: 11px 16px; background: #fff; }
+.tulis button { border: 0; border-radius: 22px; padding: 0 18px; background: var(--teal); color: #fff; font-weight: 620; }
+
+/* Latihan Beli: lembar di dalam HP */
+.latihan { position: absolute; inset: 0; background: #fff; display: flex; flex-direction: column; transform: translateY(100%); visibility: hidden; transition: transform .38s cubic-bezier(.2, .8, .2, 1), visibility 0s .38s; }
+.latihan.buka { transform: none; visibility: visible; transition-delay: 0s; }
+.latihan header { display: flex; justify-content: space-between; align-items: start; padding: 22px 22px 14px; }
+.latihan h2 { font-size: 21px; font-weight: 640; line-height: 1.2; }
+.latihan header p { font-size: 14px; color: var(--redup); margin-top: 3px; }
+.latihan header button { border: 0; background: var(--kertas); border-radius: 18px; padding: 8px 14px; font-size: 14px; }
+.kemajuan { height: 4px; margin: 0 22px; background: #dce7e2; border-radius: 2px; }
+.kemajuan i { display: block; height: 100%; background: var(--teal); border-radius: 2px; transition: width .3s; }
+#langkah { flex: 1; overflow: auto; padding: 26px 22px 24px; display: flex; flex-direction: column; gap: 18px; }
+#langkah h3 { margin: 0; font-size: 25px; line-height: 1.2; font-weight: 620; }
+#langkah p { color: var(--redup); font-size: 15px; }
+.utama { margin-top: auto; border: 0; border-radius: 14px; background: var(--teal); color: #fff; font-weight: 640; padding: 15px; min-height: 52px; }
+.utama:hover { background: #075f50; }
+.saham { display: flex; justify-content: space-between; align-items: center; padding: 18px; border-radius: 16px; background: var(--kertas); }
+.saham b { display: block; font-size: 20px; } .saham span { font-size: 14px; color: var(--redup); }
+.saham strong { font-size: 24px; font-weight: 640; }
+.lot { display: grid; grid-template-columns: 56px 1fr 56px; align-items: center; gap: 10px; }
+.lot button { height: 56px; border: 0; border-radius: 50%; background: var(--kertas); font-size: 26px; line-height: 1; }
+.lot button:hover { background: #dfeae5; }
+.lot input { width: 100%; border: 0; text-align: center; font-size: 72px; line-height: 1; font-weight: 600; padding: 0; appearance: textfield; -moz-appearance: textfield; }
+.lot input::-webkit-inner-spin-button { appearance: none; }
+.petak { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; } .petak i { aspect-ratio: 1; border-radius: 4px; background: #e3ece8; transition: background .15s; } .petak .isi-lot { background: var(--teal); }
+.rinci { margin: 0; display: grid; gap: 10px; font-variant-numeric: tabular-nums; }
+.rinci div { display: flex; justify-content: space-between; } .rinci dt { color: var(--redup); } .rinci dd { margin: 0; }
+.rinci .total { border-top: 1px solid var(--garis); padding-top: 12px; font-size: 20px; font-weight: 650; } .rinci .total dt { color: inherit; }
+.harga { width: 100%; display: block; } .harga path { fill: none; stroke: #b4481c; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; animation: turun 1.1s ease-out both; }
+.harga text { font-size: 15px; font-weight: 620; fill: var(--tinta); }
+@keyframes turun { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.jawaban { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: auto; }
+.jawaban button { border: 2px solid var(--garis); background: #fff; border-radius: 14px; min-height: 60px; font-size: 18px; font-weight: 640; }
+.jawaban button:hover { border-color: var(--teal); }
+#langkah .umpan { color: #8f3512; font-weight: 600; }
+.akhir { display: grid; gap: 8px; margin-top: auto; } .akhir .utama { margin: 0; }
+.akhir .kedua { background: var(--kertas); color: var(--tinta); } .akhir .kedua:hover { background: #dfeae5; }
+
+/* Panel presenter */
+.panel { display: grid; gap: 26px; padding-top: 8px; }
+.skenario { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.skenario span { margin-right: 8px; color: var(--mint-redup); }
+.skenario button, .kendali button { border: 1px solid #4d8275; background: transparent; border-radius: 10px; padding: 9px 15px; min-height: 42px; }
+.skenario button:hover, .kendali button:hover { background: var(--hutan-2); }
+.skenario [aria-pressed=true] { background: #fff; border-color: #fff; color: var(--tinta); font-weight: 620; }
+h1 { font-size: clamp(28px, 3.1vw, 42px); line-height: 1.12; font-weight: 580; max-width: 19em; min-height: 2.24em; display: flex; align-items: end; text-wrap: balance; }
+#aksi { color: var(--mint); font-size: 17px; margin-top: 10px; min-height: 1.5em; }
+.jalur { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 5px; }
+.jalur li { display: grid; grid-template-columns: minmax(0, 1fr) 190px; gap: 14px; align-items: center; }
+.tahap { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 48px; border: 0; padding: 0 16px; border-radius: 10px; background: #0e433b; overflow: hidden; text-align: left; }
+.tahap i { position: absolute; inset: 0 auto 0 0; background: #23695c; transition: width .6s cubic-bezier(.2, .8, .2, 1); }
+.tahap:hover i { background: #2b7a6b; }
+.tahap b, .tahap span { position: relative; } .tahap b { font-weight: 600; }
+.tahap span { font-variant-numeric: tabular-nums; color: #dff3eb; font-size: 15px; }
+.tahap[aria-current] { box-shadow: 0 0 0 2px var(--jingga); }
+.naik { display: inline-block; font-style: normal; color: var(--jingga); font-weight: 700; margin-right: 8px; }
+.orang { display: flex; flex-wrap: wrap; gap: 5px; }
+.orang button { border: 1px solid #5d9385; background: var(--hutan); border-radius: 16px; padding: 4px 10px; min-height: 32px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.orang [aria-pressed=true] { background: var(--jingga); border-color: var(--jingga); color: #2b1a00; font-weight: 700; }
+.petunjuk { font-size: 14px; color: var(--mint-redup); margin-top: 10px; }
+.kendali { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#jam { min-width: 11.5em; font-variant-numeric: tabular-nums; }
+.kendali [aria-pressed=true] { background: #ffd9cc; border-color: #ffd9cc; color: #6b210a; font-weight: 620; }
+.tiket { background: #fff; color: var(--tinta); border-radius: 14px; padding: 16px 20px; display: grid; grid-template-columns: 1fr auto; gap: 4px 20px; align-items: center; }
+.tiket p { grid-column: 1; font-size: 15px; } .tiket button { grid-area: 1 / 2 / span 3; border: 0; background: var(--teal); color: #fff; border-radius: 10px; padding: 10px 14px; }
+details { font-size: 15px; } summary { cursor: pointer; color: var(--mint-redup); }
+pre { margin: 10px 0 0; padding: 14px; background: #072c27; border-radius: 10px; font-size: 13px; white-space: pre-wrap; }
+
+@media (max-width: 960px) {
+  main { grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 8px 14px 40px; }
+  .hp { width: 100%; max-width: 420px; margin: auto; height: 700px; }
+  .panel { width: 100%; max-width: 640px; margin: auto; }
+  h1 { min-height: 0; }
+  .jalur li { grid-template-columns: 1fr; gap: 5px; } .jalur { gap: 9px; }
+  .orang:empty { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
+</head>
+<body>
+<header class="kepala"><div><strong>Ignite Agent</strong>
+  <nav aria-label="Halaman"><a href="/chat" aria-current="page">Percakapan</a><a href="/dashboard">Dashboard</a><a href="/">API</a></nav>
+  <small>Data simulasi. Simulator aturan tetap, belum memakai Meta Business Agent.</small></div></header>
 <main>
-<div class="hp"><div class="kop"><b>Ignite Agent</b>Asisten AI · bisa minta CS kapan saja</div><div id="layar" aria-live="polite"></div>
-<form id="f"><input id="m" aria-label="Pesan" placeholder="Tulis pesan" autocomplete="off"><button>Kirim</button></form></div>
-<div>
-<section class="p"><span class="l">Simulator aturan tetap. Data simulasi, belum memakai Meta Business Agent.</span><h2 style="margin-top:12px">Pengguna</h2>
-<select id="id" aria-label="Pengguna"></select>
-<h2>Kejadian</h2>
-<button data-t="disetujui">KYC disetujui</button><button data-t="akun_aktif">Akun aktif</button><button data-t="dana_masuk">Dana masuk</button><button data-t="transaksi_pertama">Transaksi pertama</button><br>
-<button id="ingat">Kirim pengingat sekarang</button><button id="maju">Maju 1 hari</button><button id="gg">Mode gangguan</button><button id="nn">Kembali normal</button><button id="cs">CS selesai</button>
-<div id="jam"></div></section>
-<section><h2>Status dari API</h2><pre id="st"></pre></section>
-<section><h2>Tiket untuk CS</h2><pre id="tk"></pre></section>
-</div></main>
+  <section class="hp" aria-label="Simulasi WhatsApp">
+    <div class="obrolan" id="obrolan">
+      <div class="kontak"><b>Ignite Agent</b><span>Asisten AI · bisa minta CS kapan saja</span></div>
+      <div id="layar" role="log" aria-live="polite" tabindex="0" aria-label="Isi percakapan"></div>
+      <div class="coba" id="coba" aria-label="Contoh pesan"></div>
+      <form class="tulis" id="f"><input id="m" aria-label="Pesan" placeholder="Tulis pesan" autocomplete="off"><button>Kirim</button></form>
+    </div>
+    <div class="latihan" id="latihan" role="dialog" aria-labelledby="judul-latihan">
+      <header><div><h2 id="judul-latihan">Latihan Beli</h2><p>Saham fiktif, uang virtual</p></div><button id="tutup">Tutup</button></header>
+      <div class="kemajuan"><i id="maju-latihan"></i></div>
+      <div id="langkah" aria-live="polite"></div>
+    </div>
+  </section>
+  <section class="panel" aria-label="Kendali demo">
+    <div class="skenario" id="skenario"><span>Skenario demo</span></div>
+    <div><h1 id="judul"></h1><p id="aksi"></p></div>
+    <div><ol class="jalur" id="jalur"></ol>
+      <p class="petunjuk">Tekan tahap untuk memindahkan pengguna terpilih. Tekan nomor untuk berganti pengguna. Jumlah orang adalah data simulasi.</p></div>
+    <div class="kendali"><span id="jam"></span><button id="maju">Maju 1 hari</button><button id="janji" hidden></button><button id="ingat">Kirim pengingat</button><button id="gangguan" aria-pressed="false">Mode gangguan</button></div>
+    <div class="tiket" id="tiket" hidden></div>
+    <details><summary>Respons API untuk pengguna ini</summary><pre id="st"></pre></details>
+  </section>
+</main>
+<script src="data_simulasi.js"></script>
+<script src="ui/funnel.js"></script>
 <script>
-const $=(i)=>document.getElementById(i);let geser=0,lihat=0;
-const kini=()=>new Date(Date.now()+geser*864e5).toISOString();
-const api=(u,isi)=>fetch(u,isi?{method:'POST',body:JSON.stringify(isi)}:undefined).then(r=>r.json());
-function gel(teks,kelas,kartu){const d=document.createElement('div');d.className='g '+(kelas||'');d.textContent=teks;
- if(kartu){const k=document.createElement('div');k.className='k';kartu.forEach(x=>{const e=document.createElement('div');e.textContent=x.nama;if(x.selesai)e.className='ok';k.append(e)});d.append(k)}
- $('layar').append(d);$('layar').scrollTop=1e6}
-function tombol(t){document.querySelectorAll('.t').forEach(e=>e.remove());if(!t?.length)return;const d=document.createElement('div');d.className='t';t.forEach(x=>{const b=document.createElement('button');b.textContent=x;b.onclick=()=>kirim(x);d.append(b)});$('layar').append(d);$('layar').scrollTop=1e6}
-async function segar(){$('st').textContent=JSON.stringify(await api(`/api/pengguna/${$('id').value}/status`),null,2);const t=await api('/api/tiket');$('tk').textContent=t.length?JSON.stringify(t.at(-1),null,2):'Belum ada tiket.';$('jam').textContent='Waktu simulasi: '+new Date(kini()).toLocaleString('id-ID',{dateStyle:'long',timeStyle:'short'})}
-async function keluar(tampil=true){const k=await api('/api/kotak-keluar');k.slice(lihat).filter(x=>x.id_samaran===$('id').value).forEach(x=>tampil&&gel((x.kanal==='sms'?'[SMS] ':'')+x.teks));lihat=k.length}
-async function kirim(t){if(!t.trim())return;gel(t,'u');tombol();const r=await api('/api/chat',{id_samaran:$('id').value,teks:t,sekarang:kini()});r.diam?gel('Percakapan sedang dipegang CS. Agent diam.','i'):gel(r.teks,'',r.kartu);tombol(r.tombol);segar()}
-async function ingatkan(){const r=await api('/api/chat/ingatkan',{id_samaran:$('id').value,sekarang:kini()});if(r.kirim){await keluar();tombol(r.tombol)}else gel('Pengingat ditahan: '+r.alasan,'i');segar()}
-$('f').onsubmit=e=>{e.preventDefault();const t=$('m').value;$('m').value='';kirim(t)};
-document.querySelectorAll('[data-t]').forEach(b=>b.onclick=async()=>{await api(`/api/pengguna/${$('id').value}/tahap`,{tahap:b.dataset.t});gel('Status berubah: '+b.textContent,'i');b.dataset.t==='disetujui'?ingatkan():segar()});
-$('ingat').onclick=ingatkan;$('maju').onclick=()=>{geser++;segar()};
-$('gg').onclick=async()=>{await api('/api/sistem',{status_aplikasi:'gangguan'});await keluar();segar()};
-$('nn').onclick=async()=>{await api('/api/sistem',{status_aplikasi:'normal'});await keluar();segar()};
-$('cs').onclick=async()=>{await api('/api/chat/kembalikan',{id_samaran:$('id').value});gel('CS menyerahkan percakapan kembali ke Ignite Agent.','i')};
-$('id').onchange=()=>{$('layar').replaceChildren();segar()};
-(async()=>{(await api('/api/pengguna')).forEach(p=>$('id').add(new Option(`${p.id_samaran} (${p.tahap})`,p.id_samaran)));await keluar(false);segar()})();
+const $ = (i) => document.getElementById(i);
+const buat = (tag, kelas, teks) => { const e = document.createElement(tag); if (kelas) e.className = kelas; if (teks != null) e.textContent = teks; return e; };
+const tombolBaru = (teks, aksi, kelas) => { const b = buat('button', kelas, teks); b.type = 'button'; b.onclick = aksi; return b; };
+const rupiah = (n) => `Rp${Math.round(n).toLocaleString('id-ID')}`;
+const tunggu = (ms) => new Promise((r) => setTimeout(r, ms));
+const tenang = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const JALUR = [
+  ['data_belum_lengkap', 'Data belum lengkap', 'belum dihitung'],
+  ['kyc_ditolak', 'Selesai KYC, ditolak', 'selesai KYC'],
+  ['disetujui', 'KYC disetujui', 'disetujui'],
+  ['akun_aktif', 'Akun aktif', 'akun aktif'],
+  ['dana_masuk', 'Dana masuk', 'sudah top up'],
+  ['transaksi_pertama', 'Transaksi pertama', 'bertransaksi'],
+];
+const ALASAN = { FOTO_SILAU: 'foto KTP silau', NAMA_REKENING_BEDA: 'nama rekening berbeda', SELFIE_GAGAL: 'selfie belum jelas' };
+const KALIMAT = {
+  data_belum_lengkap: () => 'belum selesai mengisi data.', kyc_ditolak: (p) => `ditolak karena ${ALASAN[p.kode_alasan]}.`,
+  disetujui: () => 'disetujui, tetapi akunnya belum aktif.', akun_aktif: () => 'sudah aktif, dananya masih kosong.',
+  dana_masuk: () => 'sudah mengisi dana, tetapi belum bertransaksi.', transaksi_pertama: () => 'sudah bertransaksi pertama kali.',
+};
+const SKENARIO = [
+  ['KYC dipulihkan', 'u_8841', 'kyc_ditolak', ['Kenapa ditolak?', 'Rekening punya ibu', 'Sudah kuperbaiki']],
+  ['Jembatan Aktivasi', 'u_5530', 'akun_aktif', ['Langkah berikutnya', 'Nanti habis gajian', 'Apa itu RDN?']],
+  ['Latihan Beli', 'u_7712', 'dana_masuk', ['Saham apa yang bagus?', 'Pasti untung, kan?', 'Coba Latihan Beli']],
+];
+const COBA_UMUM = ['Langkah berikutnya', 'Apa itu RDN?', 'Bicara dengan CS'];
+
+let geser = 0, lihat = 0, aktif = null, orang = [], jumlahLama = null, sibuk = false;
+const obrolan = new Map(); // satu riwayat chat per pengguna
+const kini = () => new Date(Date.now() + geser);
+const wib = (d, opsi) => new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', ...opsi }).format(d);
+const pilihan = () => orang.find((p) => p.id_samaran === aktif);
+
+async function api(url, isi) {
+  let r;
+  try { r = await fetch(url, isi ? { method: 'POST', body: JSON.stringify(isi) } : undefined); } catch { throw new Error('Server tidak tersambung. Jalankan npm start, lalu muat ulang halaman ini.'); }
+  const hasil = await r.json();
+  if (hasil.galat) throw new Error(hasil.galat);
+  return hasil;
+}
+// Satu aksi pada satu waktu, supaya klik ganda tidak mengirim dua kali
+async function jalankan(aksi) {
+  if (sibuk) return;
+  sibuk = true;
+  try { await aksi(); } catch (e) { catat(e.message); } finally { sibuk = false; }
+}
+
+// ---------- Chat ----------
+function ruang(id = aktif) {
+  if (!obrolan.has(id)) obrolan.set(id, buat('div', 'isi'));
+  return obrolan.get(id);
+}
+function taruh(e, id) { ruang(id).append(e); $('layar').scrollTop = 1e6; }
+function catat(teks, id) { taruh(buat('div', 'catatan', teks), id); }
+function pesan(teks, { aku, kartu, tombol, id } = {}) {
+  const kotak = buat('div', aku ? 'pesan aku' : 'pesan'), g = buat('div', 'gelembung', teks);
+  if (kartu) {
+    const daftar = buat('ul', 'kartu'), berikut = kartu.findIndex((x) => !x.selesai);
+    kartu.forEach((x, i) => { const li = buat('li', x.selesai ? 'ok' : i === berikut ? 'kini' : '', x.nama); if (x.selesai) li.setAttribute('aria-label', `${x.nama}, selesai`); daftar.append(li); });
+    g.append(daftar);
+  }
+  g.append(buat('time', '', wib(kini(), { hour: '2-digit', minute: '2-digit' })));
+  kotak.append(g);
+  ruang(id).querySelectorAll('.balasan').forEach((b) => b.remove());
+  if (tombol?.length) { const b = buat('div', 'balasan'); b.append(...tombol.map((t) => tombolBaru(t, () => kirim(t)))); kotak.append(b); }
+  taruh(kotak, id);
+}
+const tanya = (teks) => api('/api/chat', { id_samaran: aktif, teks, sekarang: kini().toISOString() });
+const kirim = (teks) => jalankan(async () => {
+  if (!teks.trim()) return;
+  pesan(teks, { aku: true });
+  const ketik = buat('div', 'pesan'); ketik.append(buat('div', 'gelembung mengetik')); ketik.firstChild.append(buat('i'), buat('i'), buat('i')); ketik.setAttribute('aria-hidden', 'true');
+  taruh(ketik);
+  let r;
+  try { [r] = await Promise.all([tanya(teks), tunggu(tenang ? 0 : 550)]); } finally { ketik.remove(); }
+  if (r.diam) catat('CS sedang memegang percakapan. Agent tidak membalas.');
+  else if (r.maksud === 'latihan' && r.tombol.includes('CONTOH, Rp500')) bukaLatihan(r.teks);
+  else pesan(r.teks, r);
+  await segar();
+});
+// Pesan yang dimulai sistem: pengumuman gangguan dan cadangan SMS
+async function keluar() {
+  const semua = await api('/api/kotak-keluar');
+  semua.slice(lihat).forEach((k) => pesan((k.kanal === 'sms' ? 'SMS: ' : '') + k.teks, { id: k.id_samaran }));
+  lihat = semua.length;
+}
+async function ingatkan() {
+  const r = await api('/api/chat/ingatkan', { id_samaran: aktif, sekarang: kini().toISOString() });
+  if (r.kirim) { lihat = (await api('/api/kotak-keluar')).length; pesan(`${r.teks} Balas STOP untuk berhenti.`, r); }
+  else catat(`Pengingat ditahan: ${alasan(r)}`);
+}
+const alasan = (a) => a.paling_cepat ? `${a.alasan}, paling cepat ${wib(new Date(a.paling_cepat), { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })} WIB` : a.alasan;
+
+// ---------- Latihan Beli: tampilan saja, setiap langkah tetap diputuskan agent ----------
+let lot = 2;
+function langkah(nomor, judul, ...isi) {
+  $('maju-latihan').style.width = `${nomor * 25}%`;
+  const h = buat('h3', '', judul); h.tabIndex = -1;
+  $('langkah').replaceChildren(h, ...isi); h.focus();
+}
+function rincian(baris) {
+  const dl = buat('dl', 'rinci');
+  baris.forEach(([k, v, kelas]) => { const d = buat('div', kelas); d.append(buat('dt', '', k), buat('dd', '', v)); dl.append(d); });
+  return dl;
+}
+const lanjut = (teks, tampil) => jalankan(async () => tampil(await tanya(teks)));
+function bukaLatihan(pembuka) {
+  pesan(pembuka);
+  $('latihan').classList.add('buka'); $('obrolan').inert = true;
+  const s = buat('div', 'saham'), kiri = buat('div'); kiri.append(buat('b', '', 'CONTOH'), buat('span', '', 'Saham fiktif')); s.append(kiri, buat('strong', '', 'Rp500'));
+  langkah(1, 'Pilih saham untuk latihan', s, buat('p', '', 'Bukan rekomendasi. Harga dan sahamnya dibuat untuk belajar, dan tidak ada uang asli yang dipakai.'), tombolBaru('Pilih CONTOH', () => lanjut('CONTOH, Rp500', pilihLot), 'utama'));
+}
+function pilihLot() {
+  lot = 2;
+  const baris = buat('div', 'lot'), isian = buat('input'), total = buat('p'), petak = buat('div', 'petak');
+  petak.setAttribute('aria-hidden', 'true'); petak.append(...Array.from({ length: 100 }, () => buat('i')));
+  Object.assign(isian, { type: 'number', min: 1, max: 100, value: lot, inputMode: 'numeric' }); isian.setAttribute('aria-label', 'Jumlah lot');
+  const ubah = (n) => { lot = Math.min(100, Math.max(1, Math.trunc(n) || 1)); total.textContent = `${lot} lot = ${lot * 100} lembar, senilai ${rupiah(lot * 50000)}`; [...petak.children].forEach((x, i) => x.classList.toggle('isi-lot', i < lot)); };
+  const geserLot = (d) => { ubah(lot + d); isian.value = lot; };
+  isian.oninput = () => ubah(Number(isian.value)); isian.onblur = () => { isian.value = lot; };
+  const kurang = tombolBaru('−', () => geserLot(-1)), tambah = tombolBaru('+', () => geserLot(1));
+  kurang.setAttribute('aria-label', 'Kurangi lot'); tambah.setAttribute('aria-label', 'Tambah lot');
+  baris.append(kurang, isian, tambah); ubah(lot); total.style.textAlign = 'center';
+  langkah(2, 'Mau beli berapa lot?', baris, total, petak, buat('p', '', 'Satu kotak mewakili 1 lot, yaitu 100 lembar.'), tombolBaru('Lanjut', () => lanjut(`${lot} lot`, konfirmasi), 'utama'));
+}
+function konfirmasi() {
+  const nilai = lot * 50000, biaya = nilai * 0.0014;
+  langkah(3, 'Cek dulu sebelum setuju', rincian([['Saham', 'CONTOH'], ['Harga per lembar', 'Rp500'], ['Jumlah', `${lot} lot (${lot * 100} lembar)`], ['Nilai beli', rupiah(nilai)], ['Biaya beli 0,14%', rupiah(biaya)], ['Total', rupiah(nilai + biaya), 'total']]),
+    buat('p', '', 'Di aplikasi asli, ini saat terakhir untuk memeriksa harga, jumlah, dan biaya.'), tombolBaru('Setuju (latihan)', () => lanjut('Setuju (latihan)', soal), 'utama'));
+}
+function soal(r) {
+  const bingkai = buat('div');
+  bingkai.innerHTML = '<svg class="harga" viewBox="0 0 320 230" role="img" aria-label="Harga CONTOH turun dari Rp500 ke Rp450"><path pathLength="1" d="M6 42 L52 32 L92 64 L136 54 L176 108 L214 96 L258 166 L306 186"/><text x="4" y="18">Rp500</text><text x="314" y="214" text-anchor="end">Rp450</text></svg>';
+  const umpan = buat('p', 'umpan'), pilih = buat('div', 'jawaban');
+  const isiPilihan = (t) => pilih.replaceChildren(...t.map((x) => tombolBaru(x, () => lanjut(x, jawab))));
+  const jawab = (h) => { if (h.hasil_latihan) return selesai(h); umpan.textContent = h.teks; isiPilihan(h.tombol); pilih.firstChild.focus(); };
+  isiPilihan(r.tombol);
+  langkah(4, `Harganya turun ke Rp450. Berapa nilai ${lot} lot milikmu?`, bingkai, umpan, pilih);
+}
+function selesai(h) {
+  const benar = h.hasil_latihan === 'benar', akhir = buat('div', 'akhir');
+  const pilih = (t) => { tutupLatihan(); pesan(`Latihan Beli selesai: ${lot} lot CONTOH, soal risiko ${benar ? 'benar' : 'belum benar'}.`); kirim(t); };
+  akhir.append(...h.tombol.map((t) => tombolBaru(t, () => pilih(t), 'utama kedua')));
+  langkah(4, benar ? 'Betul. Kamu sudah mencoba satu pembelian penuh.' : 'Tidak apa-apa, pelajari dulu risikonya.',
+    rincian([['Nilai saat beli', rupiah(lot * 50000)], ['Nilai sekarang', rupiah(lot * 45000)], ['Selisih sebelum biaya', `−${rupiah(lot * 5000)}`, 'total']]), buat('p', '', benar ? 'Nilai saham bisa turun, jadi pakai dana yang siap menanggung risiko.' : h.teks), akhir);
+  segar();
+}
+function tutupLatihan() { $('latihan').classList.remove('buka'); $('obrolan').inert = false; $('m').focus({ preventScroll: true }); }
+const batalLatihan = () => jalankan(async () => {
+  const usai = $('langkah').querySelector('.akhir');
+  tutupLatihan();
+  if (usai) return catat('Latihan Beli selesai.');
+  const r = await tanya('Batal'); pesan(r.teks, r);
+});
+$('tutup').onclick = batalLatihan;
+$('latihan').onkeydown = (e) => { if (e.key === 'Escape') batalLatihan(); };
+
+// ---------- Jalur dan panel ----------
+function gambarJalur() {
+  const c = capaian('Ignite Agent'), lama = document.querySelector('.orang [aria-pressed=true]')?.getBoundingClientRect();
+  const fokus = document.activeElement?.dataset?.kunci, p = pilihan();
+  $('jalur').replaceChildren(...JALUR.map(([tahap, nama, satuan], i) => {
+    const li = buat('li'), b = tombolBaru('', () => jalankan(() => pindah(tahap, nama)), 'tahap'), n = i ? c[i - 1] : null;
+    b.dataset.kunci = tahap; if (p.tahap === tahap) b.setAttribute('aria-current', 'step');
+    const isi = buat('i'), ket = buat('span'), beda = i && jumlahLama ? n - jumlahLama[i - 1] : 0;
+    isi.style.width = i ? `${n / c[0] * 100}%` : 0;
+    if (beda) { const e = buat('em', 'naik', beda > 0 ? `+${beda}` : `−${-beda}`); ket.append(e); if (!tenang) e.animate([{ transform: 'translateY(10px)', opacity: 0 }, { transform: 'none', opacity: 1 }], 350); }
+    ket.append(i ? `${n.toLocaleString('id-ID')} ${satuan}` : satuan);
+    b.append(isi, buat('b', '', nama), ket);
+    const grup = buat('div', 'orang');
+    grup.append(...orang.filter((o) => o.tahap === tahap).map((o) => { const t = tombolBaru(o.id_samaran, () => pilih(o.id_samaran)); t.dataset.kunci = o.id_samaran; t.setAttribute('aria-pressed', o.id_samaran === aktif); return t; }));
+    li.append(b, grup); return li;
+  }));
+  jumlahLama = c;
+  if (fokus) document.querySelector(`[data-kunci="${fokus}"]`)?.focus({ preventScroll: true });
+  const baru = document.querySelector('.orang [aria-pressed=true]'), k = baru.getBoundingClientRect();
+  if (lama && !tenang && lama.top !== k.top) baru.animate([{ transform: `translate(${lama.left - k.left}px, ${lama.top - k.top}px)` }, { transform: 'none' }], { duration: 600, easing: 'cubic-bezier(.2,.8,.2,1)' });
+}
+let terakhir = '';
+async function segar() {
+  const [semua, aksi, tiket] = await Promise.all([api('/api/pengguna'), api(`/api/pengguna/${aktif}/aksi?sekarang=${kini().toISOString()}`), api('/api/tiket')]);
+  orang = semua; gabung(orang);
+  const p = pilihan(), tanda = aktif + JSON.stringify(orang.map((o) => [o.id_samaran, o.tahap]));
+  if (tanda !== terakhir) { terakhir = tanda; gambarJalur(); }
+  $('judul').textContent = `${aktif} ${KALIMAT[p.tahap](p)}`;
+  $('aksi').textContent = aksi.kirim ? `Pesan yang siap dikirim: ${aksi.aksi.toLowerCase()}.` : p.tahap === 'transaksi_pertama' ? 'Selesai. Tidak ada pengingat lagi.' : `Pengingat ditahan: ${alasan(aksi)}.`;
+  $('jam').textContent = wib(kini(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  $('janji').hidden = !p.janji_waktu || new Date(p.janji_waktu) <= kini();
+  if (p.janji_waktu) $('janji').textContent = `Lompat ke ${wib(new Date(p.janji_waktu), { day: 'numeric', month: 'long' })}`;
+  const g = p.status_aplikasi === 'gangguan';
+  $('gangguan').setAttribute('aria-pressed', g); $('gangguan').textContent = g ? 'Akhiri gangguan' : 'Mode gangguan';
+  $('st').textContent = JSON.stringify(p, null, 2);
+  const t = tiket.findLast((x) => x.id_samaran === aktif);
+  $('tiket').hidden = !t || t.id === tiketSelesai.get(aktif);
+  if (t) $('tiket').replaceChildren(buat('b', '', `${t.id} untuk CS: ${t.alasan}`), buat('p', '', `Pertanyaan terakhir: ${t.pertanyaan_terakhir}`), buat('p', '', `Sudah dicoba: ${t.sudah_dicoba.join(', ') || 'belum ada'}`),
+    tombolBaru('CS selesai', () => jalankan(async () => { await api('/api/chat/kembalikan', { id_samaran: aktif }); tiketSelesai.set(aktif, t.id); catat('CS mengembalikan percakapan ke Ignite Agent.'); await segar(); })));
+}
+const tiketSelesai = new Map();
+
+function tampilkan(id, coba = COBA_UMUM, nomor = -1) {
+  aktif = id; $('layar').replaceChildren(ruang()); $('layar').scrollTop = 1e6;
+  $('coba').replaceChildren(...coba.map((t) => tombolBaru(t, () => kirim(t))));
+  document.querySelectorAll('#skenario button').forEach((b, i) => b.setAttribute('aria-pressed', i === nomor));
+}
+const pilih = (id) => jalankan(async () => {
+  if ($('latihan').classList.contains('buka')) { tutupLatihan(); await tanya('nanti saja'); }
+  tampilkan(id); if (!ruang().childElementCount) catat(`Percakapan dengan ${id}`); await segar();
+});
+async function pindah(tahap, nama) {
+  await api(`/api/pengguna/${aktif}/tahap`, { tahap, kode_alasan: 'NAMA_REKENING_BEDA' });
+  catat(`Status di aplikasi: ${nama}`);
+  if (tahap === 'disetujui' || tahap === 'kyc_ditolak') await ingatkan();
+  await segar();
+}
+const mulai = ([, id, tahap, coba], nomor) => jalankan(async () => {
+  if ($('latihan').classList.contains('buka')) { tutupLatihan(); await tanya('nanti saja'); }
+  obrolan.delete(id); tampilkan(id, coba, nomor);
+  // Kembalikan pengguna ke titik awal skenario
+  await api('/api/chat/kembalikan', { id_samaran: id }); await tanya('nanti saja');
+  await api(`/api/pengguna/${id}/izin`, { utility: true });
+  tiketSelesai.set(id, (await api('/api/tiket')).findLast((x) => x.id_samaran === id)?.id);
+  await api(`/api/pengguna/${id}/tahap`, { tahap, kode_alasan: 'NAMA_REKENING_BEDA' });
+  if (tahap === 'kyc_ditolak') await ingatkan(); else catat('Pengguna membuka percakapan. Pilih contoh pesan di bawah.');
+  await segar();
+});
+SKENARIO.forEach((s, i) => $('skenario').append(tombolBaru(s[0], () => mulai(s, i))));
+$('f').onsubmit = (e) => { e.preventDefault(); if (sibuk) return; const t = $('m').value; $('m').value = ''; kirim(t); };
+$('maju').onclick = () => jalankan(async () => { geser += 864e5; catat(wib(kini(), { day: 'numeric', month: 'long' })); await segar(); });
+$('janji').onclick = () => jalankan(async () => { geser = new Date(pilihan().janji_waktu) - Date.now() + 6e4; catat(wib(kini(), { day: 'numeric', month: 'long' })); await segar(); });
+$('ingat').onclick = () => jalankan(async () => { await ingatkan(); await segar(); });
+$('gangguan').onclick = () => jalankan(async () => { await api('/api/sistem', { status_aplikasi: pilihan().status_aplikasi === 'gangguan' ? 'normal' : 'gangguan' }); await keluar(); await segar(); });
+
+(async () => {
+  try { lihat = (await api('/api/kotak-keluar')).length; } catch (e) { $('judul').textContent = e.message; return; }
+  mulai(SKENARIO[0], 0);
+})();
 </script>
+</body>
+</html>

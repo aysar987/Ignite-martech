@@ -1,0 +1,23 @@
+/* Dipakai bersama oleh chat.html, dashboard.html, dan demo.html. */
+:root {
+  --hutan: #0b3a33; --hutan-2: #114a41; --mint: #bfe6d6; --mint-redup: #a9cbbf;
+  --kertas: #f2f6f4; --tinta: #0e2320; --redup: #4d625c; --garis: #cfdcd6;
+  --teal: #0b7765; --jingga: #ffb454;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.5 Figtree, system-ui, sans-serif; color: var(--tinta); background: var(--kertas); }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--jingga); outline-offset: 2px; }
+h1, h2, p { margin: 0; }
+[hidden] { display: none !important; }
+
+.kepala { background: var(--hutan); color: #fff; }
+.kepala > div { max-width: 1240px; margin: auto; padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 32px; }
+.kepala strong { font-size: 19px; font-weight: 650; }
+.kepala nav { display: flex; gap: 4px; margin-left: -12px; }
+.kepala a { color: var(--mint-redup); text-decoration: none; padding: 8px 12px; border-radius: 8px; }
+.kepala a:hover { color: #fff; }
+.kepala a[aria-current] { color: #fff; background: var(--hutan-2); }
+.kepala small { margin-left: auto; font-size: 14px; color: var(--mint-redup); }
+@media (max-width: 760px) { .kepala small { margin-left: 0; } .kepala > div { padding: 12px 16px; } }

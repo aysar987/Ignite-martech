@@ -1,108 +1,124 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dashboard Funnel Ignite Agent (data simulasi)</title>
+<link rel="stylesheet" href="../ui/font.css">
+<link rel="stylesheet" href="../ui/gaya.css">
 <style>
-  :root { --ink:#0b1626; --muted:#56657a; --line:#d5dde5; --teal:#0b8f7a; --track:#eef2f5; --warn:#9c2f10; }
-  * { box-sizing:border-box; }
-  body { margin:0; padding:28px; background:#fff; color:var(--ink); font:16px/1.45 Lato,Carlito,Calibri,"Segoe UI",sans-serif; }
-  main { max-width:1080px; margin:auto; }
-  header { display:flex; flex-wrap:wrap; gap:12px 20px; align-items:center; justify-content:space-between; }
-  h1 { font-size:28px; margin:0; } h2 { font-size:18px; margin:0 0 12px; }
-  .sim { color:var(--warn); border:2px solid var(--warn); border-radius:6px; padding:4px 12px; font-weight:700; }
-  .filter { margin:14px 0 18px; color:var(--muted); }
-  select { font:inherit; color:var(--ink); padding:6px 10px; border:1px solid #8a98a8; border-radius:6px; background:#fff; margin-left:6px; }
-  section { border:1px solid var(--line); border-radius:10px; padding:18px 20px; margin-bottom:16px; }
-  .dua { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
-  .bar { display:grid; grid-template-columns:180px 1fr 60px; gap:12px; align-items:center; padding:5px 0; }
-  .funnel .bar { grid-template-columns:150px 1fr 70px 150px 100px; }
-  .kepala { color:var(--muted); font-size:14px; }
-  .track { background:var(--track); height:22px; border-radius:0 4px 4px 0; }
-  .fill { background:var(--teal); height:100%; border-radius:0 4px 4px 0; }
-  .n { text-align:right; font-variant-numeric:tabular-nums; } b.n { font-size:18px; }
-  .aksi { border-color:var(--teal); background:#f0faf7; }
-  table { width:100%; border-collapse:collapse; } th,td { padding:8px 6px; border-bottom:1px solid var(--line); text-align:right; font-variant-numeric:tabular-nums; }
-  th { font-size:14px; color:var(--muted); } th:first-child,td:first-child { text-align:left; }
-  tr.pilih td { font-weight:700; background:#f0faf7; }
-  .ket { color:var(--muted); font-size:14px; margin:10px 0 0; }
-  @media (max-width:760px) { body{padding:14px} .dua{grid-template-columns:1fr} .bar{grid-template-columns:120px 1fr 48px}
-    .funnel .bar{grid-template-columns:95px 1fr 48px 48px 48px;gap:8px;font-size:14px} section{overflow-x:auto} }
+.atas { background: var(--hutan); color: #fff; padding: 14px 0 30px; }
+.lebar { max-width: 1240px; margin: auto; padding: 0 24px; }
+.judul { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px 24px; }
+h1 { font-size: 21px; font-weight: 620; }
+.sim { background: var(--jingga); color: #2b1a00; font-weight: 700; font-size: 14px; padding: 3px 10px; border-radius: 6px; margin-left: 12px; white-space: nowrap; }
+fieldset { border: 0; margin: 0; padding: 4px; display: flex; background: #072c27; border-radius: 12px; }
+fieldset label { position: relative; padding: 8px 15px; border-radius: 9px; cursor: pointer; color: var(--mint-redup); }
+fieldset input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+fieldset label:has(:checked) { background: #fff; color: var(--tinta); font-weight: 620; }
+fieldset label:has(:focus-visible) { outline: 3px solid var(--jingga); outline-offset: 2px; }
+#temuan { font-size: clamp(27px, 3.4vw, 44px); line-height: 1.12; font-weight: 570; max-width: 22em; margin: 34px 0 6px; text-wrap: balance; }
+#temuan b { color: var(--jingga); font-weight: 620; }
+#tindak { color: var(--mint); font-size: 17px; min-height: 1.5em; }
+.aliran { margin-top: 30px; }
+.tahap, .hilang { display: grid; grid-template-columns: repeat(5, 1fr); }
+.tahap div { padding-right: 12px; } .tahap strong { display: block; font-size: 32px; line-height: 1.15; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tahap span { display: block; } .tahap small { font-size: 14px; color: var(--mint-redup); } .tahap i { display: none; }
+#sungai { display: block; width: 100%; height: 250px; margin: 14px 0 8px; }
+.hilang div { font-size: 15px; color: var(--mint-redup); padding: 0 16px 0 5%; } .hilang b { color: #fff; font-size: 18px; font-variant-numeric: tabular-nums; }
+.hilang .puncak, .hilang .puncak b { color: var(--jingga); }
+.bawah { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 56px; padding-top: 34px; padding-bottom: 20px; }
+h2 { font-size: 20px; font-weight: 620; margin-bottom: 16px; }
+.alasan { margin: 0 0 16px; } .alasan div { display: flex; justify-content: space-between; } .alasan span { font-weight: 650; font-variant-numeric: tabular-nums; }
+.batang { display: block; height: 10px; border-radius: 0 4px 4px 0; background: var(--teal); margin-top: 5px; }
+.geser { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 11px 8px; border-bottom: 1px solid var(--garis); white-space: nowrap; } th { font-size: 14px; font-weight: 500; color: var(--redup); }
+th:first-child, th:last-child { text-align: left; } th:first-child { padding-left: 0; } th:last-child, .hasil { padding-left: 32px; } tbody th { font-size: 16px; color: var(--tinta); padding-left: 0; }
+.hasil { min-width: 190px; } .hasil div { display: flex; align-items: center; gap: 10px; font-weight: 650; } .hasil .batang { margin: 0; background: #9fb8af; }
+.pilih th, .pilih td { font-weight: 650; } .pilih .batang { background: var(--teal); }
+.ket { font-size: 14px; color: var(--redup); padding-bottom: 28px; }
+@media (max-width: 760px) {
+  .lebar { padding: 0 16px; } .sim { margin: 6px 0 0; display: table; } #temuan { margin-top: 24px; } .bawah { grid-template-columns: minmax(0, 1fr); gap: 32px; padding-top: 26px; }
+  fieldset { width: 100%; } fieldset label { flex: 1; padding: 8px 6px; text-align: center; font-size: 14px; }
+  #sungai, .hilang { display: none; }
+  .tahap { grid-template-columns: 1fr; gap: 12px; } .tahap div { display: grid; grid-template-columns: 1fr auto; padding: 0; } .tahap strong { font-size: 22px; grid-area: 1 / 2; } .tahap small { grid-column: 1 / -1; }
+  .tahap i { display: block; height: 10px; background: var(--mint); border-radius: 0 4px 4px 0; grid-column: 1 / -1; margin-top: 4px; }
+}
 </style>
 </head>
 <body>
+<header class="kepala" id="kepala" hidden><div><strong>Ignite Agent</strong>
+  <nav aria-label="Halaman"><a href="/chat">Percakapan</a><a href="/dashboard" aria-current="page">Dashboard</a><a href="/">API</a></nav>
+  <small id="demo" role="status"></small></div></header>
 <main>
-  <header><h1>Dashboard Funnel Ignite Agent</h1><span class="sim">DATA SIMULASI</span></header>
-  <div class="filter"><label>Kelompok <select id="kelompok"><option>Ignite Agent</option><option>Pengingat biasa</option><option>Tanpa pesan</option></select></label><p class="ket" id="demo"></p></div>
-  <section class="funnel"><h2>Dari selesai KYC sampai transaksi pertama</h2><div id="funnel"></div></section>
-  <div class="dua">
-    <section><h2>Tertahan setelah disetujui (orang)</h2><div id="tertahan"></div></section>
+  <section class="atas"><div class="lebar">
+    <div class="judul"><h1>Dashboard Funnel Ignite Agent <span class="sim">DATA SIMULASI</span></h1>
+      <fieldset id="kelompok" aria-label="Kelompok pilot"><label><input type="radio" name="k" value="Ignite Agent" checked>Ignite Agent</label><label><input type="radio" name="k" value="Pengingat biasa">Pengingat biasa</label><label><input type="radio" name="k" value="Tanpa pesan">Tanpa pesan</label></fieldset></div>
+    <p id="temuan" aria-live="polite">data_simulasi.js atau folder ui tidak ditemukan.</p><p id="tindak"></p>
+    <div class="aliran"><div class="tahap" id="tahap"></div>
+      <svg id="sungai" viewBox="0 0 1200 250" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div class="hilang" id="hilang"></div></div>
+  </div></section>
+  <div class="lebar bawah">
     <section><h2>Alasan KYC belum disetujui (orang)</h2><div id="alasan"></div></section>
+    <section><h2>Tiga kelompok pilot, masing-masing 1.000 orang</h2><div class="geser" tabindex="0" role="region" aria-label="Tabel perbandingan kelompok"><table>
+      <thead><tr><th scope="col">Kelompok</th><th scope="col">Disetujui</th><th scope="col">Akun aktif</th><th scope="col">Top up</th><th scope="col">Transaksi</th><th scope="col">Selesai KYC sampai transaksi</th></tr></thead><tbody id="banding"></tbody></table></div></section>
   </div>
-  <section class="aksi" id="aksi" aria-live="polite"></section>
-  <section><h2>Perbandingan tiga kelompok pilot (simulasi)</h2>
-    <table><thead><tr><th>Kelompok</th><th>Selesai KYC</th><th>Disetujui</th><th>Akun aktif</th><th>Sudah top up</th><th>Transaksi</th><th>Selesai KYC → transaksi</th></tr></thead><tbody id="banding"></tbody></table>
-    <p class="ket">Seluruh angka adalah data simulasi dari asumsi tim, bukan hasil pilot dan bukan data SimInvest.</p>
-  </section>
+  <p class="lebar ket">Seluruh angka adalah data simulasi dari asumsi tim, bukan hasil pilot dan bukan data SimInvest.</p>
 </main>
 <script src="data_simulasi.js"></script>
+<script src="../ui/funnel.js"></script>
 <script>
-const TAHAP = ["kyc_ditolak", "disetujui", "akun_aktif", "dana_masuk", "transaksi_pertama"];
-const LABEL = ["Selesai KYC", "Disetujui", "Akun aktif", "Sudah top up", "Transaksi"];
-const TERTAHAN = [["disetujui", "Belum aktivasi", "sudah disetujui tetapi belum mengaktifkan akun", "Kirim kartu kemajuan dan tombol aktivasi."],
-  ["akun_aktif", "Belum top up", "sudah aktif tetapi belum mengisi RDN", "Kirim panduan isi RDN."],
-  ["dana_masuk", "Belum transaksi", "sudah top up tetapi belum bertransaksi", "Tawarkan Latihan Beli."]];
-const ALASAN = { FOTO_SILAU: "Foto KTP silau", NAMA_REKENING_BEDA: "Nama rekening beda", SELFIE_GAGAL: "Selfie gagal" };
-const $ = id => document.getElementById(id);
-const angka = n => n.toLocaleString("id-ID");
-const persen = (a, b, d = 0) => b ? (a / b * 100).toLocaleString("id-ID", { minimumFractionDigits: d, maximumFractionDigits: d }) + "%" : "–";
-const capaian = k => TAHAP.map((_, i) => DATA.filter(r => r[1] === k && TAHAP.indexOf(r[2]) >= i).length);
-const track = (n, maks) => `<div class="track"><div class="fill" style="width:${maks ? n / maks * 100 : 0}%"></div></div>`;
-const batang = (daftar) => { const maks = Math.max(...daftar.map(d => d[1]));
-  return daftar.map(([l, n]) => `<div class="bar"><span>${l}</span>${track(n, maks)}<b class="n">${angka(n)}</b></div>`).join(""); };
+const LABEL = ['Selesai KYC', 'Disetujui', 'Akun aktif', 'Sudah top up', 'Transaksi'];
+const HILANG = ['belum disetujui', 'belum aktivasi', 'belum top up', 'belum transaksi'];
+const MACET = [null, ['disetujui tetapi belum mengaktifkan akun', 'Tindakan: kirim kartu kemajuan dan tombol aktivasi.'], ['sudah aktif tetapi belum mengisi RDN', 'Tindakan: kirim panduan isi RDN.'], ['sudah top up tetapi belum bertransaksi', 'Tindakan: tawarkan Latihan Beli.']];
+const ALASAN = { FOTO_SILAU: 'Foto KTP silau', NAMA_REKENING_BEDA: 'Nama rekening beda', SELFIE_GAGAL: 'Selfie gagal' };
+const $ = (id) => document.getElementById(id);
+const angka = (n) => n.toLocaleString('id-ID');
+const persen = (a, b, d = 0) => b ? (a / b * 100).toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d }) + '%' : '–';
 
-function tampilkan() {
-  const k = $("kelompok").value, c = capaian(k), baris = DATA.filter(r => r[1] === k);
-  $("funnel").innerHTML = `<div class="bar kepala"><span>Tahap</span><span></span><span class="n">Orang</span><span class="n">Dari tahap sebelumnya</span><span class="n">Dari awal</span></div>` +
-    c.map((n, i) => `<div class="bar"><span>${LABEL[i]}</span>${track(n, c[0])}<b class="n">${angka(n)}</b><span class="n">${i ? persen(n, c[i - 1]) : "–"}</span><span class="n">${persen(n, c[0])}</span></div>`).join("");
-  const macet = TERTAHAN.map(t => [t[1], baris.filter(r => r[2] === t[0]).length, t[2], t[3]]);
-  $("tertahan").innerHTML = batang(macet);
-  $("alasan").innerHTML = batang(Object.entries(ALASAN).map(([kode, l]) => [l, baris.filter(r => r[3] === kode).length]).sort((a, b) => b[1] - a[1]));
-  const top = macet.reduce((a, b) => b[1] > a[1] ? b : a);
-  $("aksi").innerHTML = `<b>Perlu tindakan:</b> ${angka(top[1])} orang ${top[2]}.` + (k === "Ignite Agent" ? ` ${top[3]}` : "");
-  $("banding").innerHTML = ["Tanpa pesan", "Pengingat biasa", "Ignite Agent"].map(g => { const x = capaian(g);
-    return `<tr class="${g === k ? "pilih" : ""}"><td>${g}</td>${x.map(n => `<td>${angka(n)}</td>`).join("")}<td>${persen(x[4], x[0], 1)}</td></tr>`; }).join("");
+// Lebar aliran = jumlah orang. Yang berhenti berbelok turun.
+function sungai(c, puncak) {
+  const kolom = 240, tinggi = (n) => n / c[0] * 165;
+  return c.map((n, i) => {
+    const x = i * kolom, h = tinggi(n), batang = `<rect x="${x}" width="10" height="${h}" fill="#fff"/>`;
+    if (i === c.length - 1) return batang + `<rect x="${x + 10}" width="${kolom - 10}" height="${h}" fill="#4fa08d"/>`;
+    const h2 = tinggi(c[i + 1]), tebal = h - h2, tepi = x + 60 + tebal;
+    return `<rect x="${x + 10}" width="${kolom - 10}" height="${h2}" fill="#2b7a6b"/>` +
+      `<path d="M${x + 10} ${h2} H${x + 40} C${tepi} ${h2} ${tepi} ${h2 + 20} ${tepi} 250 H${x + 60} C${x + 60} ${h + 20} ${x + 60} ${h} ${x + 30} ${h} H${x + 10} Z" fill="${i === puncak ? '#ffb454' : '#5c8a7e'}"/>` + batang;
+  }).join('');
 }
-
-// Pengguna demo dari API menimpa baris dengan ID yang sama. Yang belum selesai mengisi KYC belum dihitung.
-let terakhir = "";
+function tampilkan() {
+  const k = document.querySelector('#kelompok :checked').value, c = capaian(k), lepas = c.slice(1).map((n, i) => c[i] - n);
+  const puncak = [1, 2, 3].reduce((a, b) => lepas[b] > lepas[a] ? b : a);
+  $('temuan').innerHTML = `<b>${angka(lepas[puncak])} orang</b> ${MACET[puncak][0]}.`;
+  $('tindak').textContent = `Titik macet terbesar setelah KYC disetujui.${k === 'Ignite Agent' ? ` ${MACET[puncak][1]}` : ''}`;
+  $('tahap').innerHTML = c.map((n, i) => `<div><strong>${angka(n)}</strong><span>${LABEL[i]}</span><small>${i ? `${persen(n, c[i - 1])} dari tahap sebelumnya` : 'titik awal hitungan'}</small><i style="width:${n / c[0] * 100}%"></i></div>`).join('');
+  $('sungai').innerHTML = sungai(c, puncak);
+  $('hilang').innerHTML = lepas.map((n, i) => `<div class="${i === puncak ? 'puncak' : ''}"><b>${angka(n)}</b> ${HILANG[i]}</div>`).join('');
+  const sebab = Object.entries(ALASAN).map(([kode, l]) => [l, DATA.filter((b) => b[1] === k && b[3] === kode).length]).sort((a, b) => b[1] - a[1]);
+  $('alasan').innerHTML = sebab.map(([l, n]) => `<div class="alasan"><div>${l}<span>${n}</span></div><i class="batang" style="width:${sebab[0][1] ? n / sebab[0][1] * 100 : 0}%"></i></div>`).join('');
+  $('banding').innerHTML = ['Tanpa pesan', 'Pengingat biasa', 'Ignite Agent'].map((g) => { const x = capaian(g), r = x[4] / x[0];
+    return `<tr class="${g === k ? 'pilih' : ''}"><th scope="row">${g}</th>${x.slice(1).map((n) => `<td>${angka(n)}</td>`).join('')}<td class="hasil"><div><i class="batang" style="width:${r * 130}px"></i>${persen(x[4], x[0], 1)}</div></td></tr>`; }).join('');
+}
+let terakhir = '';
 async function sambungkan() {
   try {
-    const r = await fetch("/api/pengguna");
+    const r = await fetch('/api/pengguna');
     if (!r.ok) throw new Error(r.status);
     const teks = await r.text();
     if (teks === terakhir) return;
     const pengguna = JSON.parse(teks);
-    for (const p of pengguna) {
-      const i = DATA.findIndex(b => b[0] === p.id_samaran);
-      if (i >= 0) DATA.splice(i, 1);
-      if (TAHAP.includes(p.tahap)) DATA.push([p.id_samaran, "Ignite Agent", p.tahap, p.kode_alasan || ""]);
-    }
-    terakhir = teks;
-    tampilkan();
-    $("demo").textContent = "Tersambung ke API tiruan. Pengguna demo: " + pengguna.map(p => `${p.id_samaran} (${p.tahap})`).join(", ");
+    gabung(pengguna); terakhir = teks; tampilkan();
+    $('demo').textContent = `Tersambung ke API tiruan, ${pengguna.length} pengguna demo`;
   } catch {
-    terakhir = "";
-    $("demo").textContent = "API tiruan tidak tersambung. Angka mungkin bukan yang terbaru.";
+    terakhir = ''; $('demo').textContent = 'API tiruan tidak tersambung. Angka mungkin bukan yang terbaru.';
   }
 }
-if (typeof DATA === "undefined") $("funnel").textContent = "data_simulasi.js tidak ditemukan. Simpan di folder yang sama dengan dashboard.html.";
-else {
-  $("kelompok").onchange = tampilkan; tampilkan();
-  // Dibuka langsung dari folder: tetap memakai data simulasi saja.
-  if (location.protocol.startsWith("http")) { sambungkan(); setInterval(sambungkan, 2000); }
-}
+$('kelompok').onchange = tampilkan; tampilkan();
+// Dibuka langsung dari folder: tetap memakai data simulasi saja, tanpa navigasi.
+if (location.protocol.startsWith('http')) { $('kepala').hidden = false; sambungkan(); setInterval(sambungkan, 2000); }
 </script>
 </body>
 </html>
