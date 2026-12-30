@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="id"><meta charset="utf-8"><title>Ignite Agent - API tiruan</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:24px;max-width:1000px;color:#17212b}
+h1{margin:0;font-size:22px}small{color:#666}
+table{border-collapse:collapse;width:100%;margin:12px 0 20px;font-size:13px}
+th,td{border:1px solid #ccd;padding:6px 8px;text-align:left;vertical-align:top}th{background:#eef3f5}
+button{padding:7px 12px;margin-right:6px;cursor:pointer}
+pre{background:#f4f6f8;padding:12px;font-size:12px;white-space:pre-wrap}
+.label{display:inline-block;background:#fff3c4;padding:2px 8px;border-radius:4px;font-size:12px}
+</style>
+<h1>Ignite Agent: API tiruan dan mesin tahap</h1>
+<p><span class="label">Data simulasi, tidak ada pesan yang benar-benar dikirim</span></p>
+<p>Status aplikasi: <b id="status"></b></p>
+<button onclick="sistem('gangguan')">Mode gangguan</button>
+<button onclick="sistem('normal')">Kembali normal</button>
+<button onclick="gagal()">Simulasikan WhatsApp gagal (cadangan SMS)</button>
+<table><thead><tr><th>id_samaran</th><th>tahap</th><th>kode_alasan</th><th>dana_masuk</th><th>izin utility / marketing</th><th>aksi Ignite Agent</th></tr></thead><tbody id="pengguna"></tbody></table>
+<b>Kotak keluar (simulasi)</b>
+<table><thead><tr><th>id</th><th>kanal</th><th>id_samaran</th><th>teks</th></tr></thead><tbody id="keluar"></tbody></table>
+<b>Contoh respons GET /api/pengguna/u_8841/status</b>
+<pre id="contoh"></pre>
+<script>
+const ambil = (u, isi) => fetch(u, isi ? { method: 'POST', body: JSON.stringify(isi) } : undefined).then((r) => r.json());
+const sel = (nilai) => { const td = document.createElement('td'); td.textContent = nilai; return td; };
+const baris = (kolom) => { const tr = document.createElement('tr'); tr.append(...kolom.map(sel)); return tr; };
+async function muat() {
+  const orang = await ambil('/api/pengguna');
+  document.getElementById('status').textContent = orang[0].status_aplikasi;
+  const isi = await Promise.all(orang.map(async (p) => {
+    const a = await ambil(`/api/pengguna/${p.id_samaran}/aksi`);
+    return baris([p.id_samaran, p.tahap, p.kode_alasan ?? '-', p.dana_masuk ? 'ya' : 'tidak',
+      `${p.izin_pesan.utility ? 'ya' : 'tidak'} / ${p.izin_pesan.marketing ? 'ya' : 'tidak'}`,
+      a.kirim ? a.aksi : `Ditahan: ${a.alasan}`]);
+  }));
+  document.getElementById('pengguna').replaceChildren(...isi);
+  const keluar = await ambil('/api/kotak-keluar');
+  document.getElementById('keluar').replaceChildren(...keluar.slice(-6).map((k) => baris([k.id, k.kanal, k.id_samaran, k.teks])));
+  document.getElementById('contoh').textContent = JSON.stringify(await ambil('/api/pengguna/u_8841/status'), null, 2);
+}
+async function sistem(s) { await ambil('/api/sistem', { status_aplikasi: s }); muat(); }
+async function gagal() {
+  const wa = (await ambil('/api/kotak-keluar')).filter((k) => k.kanal === 'whatsapp').pop();
+  if (!wa) return alert('Belum ada pesan WhatsApp. Tekan Mode gangguan dulu.');
+  await ambil('/webhook/status', { entry: [{ changes: [{ value: { statuses: [{ id: wa.id, status: 'failed' }] } }] }] });
+  muat();
+}
+muat();
+</script>

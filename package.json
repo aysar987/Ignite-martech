@@ -1,0 +1,7 @@
+{
+  "name": "ignite-martech",
+  "version": "0.1.0",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node server.js", "test": "node --test api-tiruan/test.js uji/uji.test.js" }
+}

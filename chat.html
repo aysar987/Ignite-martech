@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Ignite Agent - Simulator percakapan</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:#eef1f4;color:#17212b}
+main{max-width:1000px;margin:20px auto;display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:20px;padding:0 16px}
+@media(max-width:760px){main{grid-template-columns:1fr}}
+.hp{background:#efe9e1;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;height:680px;border:1px solid #cfd6dc}
+.kop{background:#0b6b5c;color:#fff;padding:12px 16px}.kop b{display:block;font-size:16px}
+#layar{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.g{max-width:85%;padding:8px 11px;border-radius:10px;background:#fff;white-space:pre-wrap}.u{align-self:flex-end;background:#d9f5cf}.i{align-self:center;background:#dfe6ec;font-size:12px}
+.k{margin-top:6px;border-top:1px solid #e3e7ea;padding-top:6px}.k div:before{content:'○ ';color:#8a96a1}.k .ok:before{content:'✓ ';color:#0f8c78}
+.t{display:flex;flex-wrap:wrap;gap:6px}.t button{background:#fff;border:1px solid #0f8c78;color:#0b6b5c;border-radius:16px;padding:6px 12px}
+form{display:flex;gap:8px;padding:10px;background:#f6f6f6}input{flex:1;min-width:0;padding:9px 12px;border:1px solid #cfd6dc;border-radius:18px;font:inherit}
+button{font:inherit;cursor:pointer}form button{background:#0b6b5c;color:#fff;border:0;border-radius:18px;padding:0 16px}
+section{background:#fff;border-radius:12px;padding:16px;border:1px solid #dde3e8;margin-bottom:14px}h2{font-size:15px;margin:0 0 8px}
+select,.p button{font:inherit;padding:7px 10px;margin:0 6px 6px 0;border:1px solid #b9c3cc;border-radius:6px;background:#f7f9fa}
+pre{margin:0;background:#f4f6f8;padding:10px;font-size:12px;white-space:pre-wrap;border-radius:6px}.l{background:#fff3c4;padding:2px 8px;border-radius:4px;font-size:12px}
+</style>
+<main>
+<div class="hp"><div class="kop"><b>Ignite Agent</b>Asisten AI · bisa minta CS kapan saja</div><div id="layar" aria-live="polite"></div>
+<form id="f"><input id="m" aria-label="Pesan" placeholder="Tulis pesan" autocomplete="off"><button>Kirim</button></form></div>
+<div>
+<section class="p"><span class="l">Simulator aturan tetap. Data simulasi, belum memakai Meta Business Agent.</span><h2 style="margin-top:12px">Pengguna</h2>
+<select id="id" aria-label="Pengguna"></select>
+<h2>Kejadian</h2>
+<button data-t="disetujui">KYC disetujui</button><button data-t="akun_aktif">Akun aktif</button><button data-t="dana_masuk">Dana masuk</button><button data-t="transaksi_pertama">Transaksi pertama</button><br>
+<button id="ingat">Kirim pengingat sekarang</button><button id="maju">Maju 1 hari</button><button id="gg">Mode gangguan</button><button id="nn">Kembali normal</button><button id="cs">CS selesai</button>
+<div id="jam"></div></section>
+<section><h2>Status dari API</h2><pre id="st"></pre></section>
+<section><h2>Tiket untuk CS</h2><pre id="tk"></pre></section>
+</div></main>
+<script>
+const $=(i)=>document.getElementById(i);let geser=0,lihat=0;
+const kini=()=>new Date(Date.now()+geser*864e5).toISOString();
+const api=(u,isi)=>fetch(u,isi?{method:'POST',body:JSON.stringify(isi)}:undefined).then(r=>r.json());
+function gel(teks,kelas,kartu){const d=document.createElement('div');d.className='g '+(kelas||'');d.textContent=teks;
+ if(kartu){const k=document.createElement('div');k.className='k';kartu.forEach(x=>{const e=document.createElement('div');e.textContent=x.nama;if(x.selesai)e.className='ok';k.append(e)});d.append(k)}
+ $('layar').append(d);$('layar').scrollTop=1e6}
+function tombol(t){document.querySelectorAll('.t').forEach(e=>e.remove());if(!t?.length)return;const d=document.createElement('div');d.className='t';t.forEach(x=>{const b=document.createElement('button');b.textContent=x;b.onclick=()=>kirim(x);d.append(b)});$('layar').append(d);$('layar').scrollTop=1e6}
+async function segar(){$('st').textContent=JSON.stringify(await api(`/api/pengguna/${$('id').value}/status`),null,2);const t=await api('/api/tiket');$('tk').textContent=t.length?JSON.stringify(t.at(-1),null,2):'Belum ada tiket.';$('jam').textContent='Waktu simulasi: '+new Date(kini()).toLocaleString('id-ID',{dateStyle:'long',timeStyle:'short'})}
+async function keluar(tampil=true){const k=await api('/api/kotak-keluar');k.slice(lihat).filter(x=>x.id_samaran===$('id').value).forEach(x=>tampil&&gel((x.kanal==='sms'?'[SMS] ':'')+x.teks));lihat=k.length}
+async function kirim(t){if(!t.trim())return;gel(t,'u');tombol();const r=await api('/api/chat',{id_samaran:$('id').value,teks:t,sekarang:kini()});r.diam?gel('Percakapan sedang dipegang CS. Agent diam.','i'):gel(r.teks,'',r.kartu);tombol(r.tombol);segar()}
+async function ingatkan(){const r=await api('/api/chat/ingatkan',{id_samaran:$('id').value,sekarang:kini()});if(r.kirim){await keluar();tombol(r.tombol)}else gel('Pengingat ditahan: '+r.alasan,'i');segar()}
+$('f').onsubmit=e=>{e.preventDefault();const t=$('m').value;$('m').value='';kirim(t)};
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=async()=>{await api(`/api/pengguna/${$('id').value}/tahap`,{tahap:b.dataset.t});gel('Status berubah: '+b.textContent,'i');b.dataset.t==='disetujui'?ingatkan():segar()});
+$('ingat').onclick=ingatkan;$('maju').onclick=()=>{geser++;segar()};
+$('gg').onclick=async()=>{await api('/api/sistem',{status_aplikasi:'gangguan'});await keluar();segar()};
+$('nn').onclick=async()=>{await api('/api/sistem',{status_aplikasi:'normal'});await keluar();segar()};
+$('cs').onclick=async()=>{await api('/api/chat/kembalikan',{id_samaran:$('id').value});gel('CS menyerahkan percakapan kembali ke Ignite Agent.','i')};
+$('id').onchange=()=>{$('layar').replaceChildren();segar()};
+(async()=>{(await api('/api/pengguna')).forEach(p=>$('id').add(new Option(`${p.id_samaran} (${p.tahap})`,p.id_samaran)));await keluar(false);segar()})();
+</script>

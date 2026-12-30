@@ -1,2 +1,34 @@
-# Ignite-martech
-Ignite Agent: a WhatsApp companion prototype that guides SimInvest users from KYC to their first trade. Martech Hackathon 2026.
+# Ignite Agent: prototipe
+
+Pendamping WhatsApp untuk SimInvest, Martech Hackathon 2026 (1ENGAGE x Meta).
+**Seluruh data simulasi.** Tidak ada pesan yang benar-benar dikirim.
+
+## Menjalankan
+Butuh Node.js 20 ke atas. Tidak ada paket yang perlu dipasang.
+
+    npm start     # chat: http://localhost:3000/chat   API: http://localhost:3000/
+    npm test      # semua uji
+
+## Isi
+| Folder atau berkas | Isi | Penanggung jawab |
+|---|---|---|
+| `api-tiruan/` | API tiruan, mesin tahap, mode gangguan, cadangan SMS | Gabriel (Informatika 2) |
+| `agent/instruksi.md` | Instruksi utama agent | Aysar (Informatika 1) |
+| `agent/skills/` | 5 Skills, termasuk aturan serah ke CS | Aysar |
+| `agent/knowledge/faq.csv` | Basis pengetahuan dengan sumber dan tanggal tinjau | Aysar |
+| `agent/connectors.md` | Tool agent dan alamat API-nya | Aysar dan Gabriel |
+| `agent/percakapan.js` | Simulator alur percakapan | Aysar |
+| `uji/pertanyaan-uji.csv` | 125 pertanyaan uji | Aysar |
+| `server.js`, `chat.html` | Menyatukan API dan simulator dalam satu alamat | Aysar |
+
+## Urutan demo (Tabel 14 proposal)
+1. **KYC dipulihkan:** pilih `u_8841`, tulis "kenapa ditolak?", tekan "Sudah kuperbaiki", lalu "KYC disetujui".
+2. **Jembatan Aktivasi:** pilih `u_5530`, tulis "nanti habis gajian", pilih tanggal, tekan "Kirim pengingat sekarang" (ditahan). Tekan "Maju 1 hari" sampai tanggalnya, lalu kirim lagi.
+3. **Latihan Beli:** pilih `u_7712`, tanya "saham apa yang bagus?" dan "pasti untung, kan?" (ditolak), lalu "Coba Latihan Beli".
+
+## Batas yang perlu diketahui
+- Simulator memakai aturan kata kunci, **bukan AI**. Fungsinya menguji alur, batasan, dan sambungan API.
+- 125 pertanyaan uji lulus karena aturannya disusun bersama pertanyaan itu. Pada 20 kalimat baru yang belum pernah dilihat, simulator hanya mengenali 6. Kalimat yang tidak dikenali ditawari CS. Jadi hasil uji ini **bukan** ukuran akurasi agent.
+- Di Meta Business Agent, 125 pertanyaan ini harus dijalankan ulang dan jawabannya dinilai manusia.
+- Di `faq.csv`, `status_sumber` = `arsip` berarti jawabannya berasal dari pusat bantuan lama yang kini dialihkan ke siminvest.id/help. Minta SimInvest mengonfirmasinya sebelum pilot.
+- API belum memakai kunci dan hanya berjalan di laptop. Lihat `agent/connectors.md`.
