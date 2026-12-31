@@ -74,6 +74,41 @@ test('Mode gangguan: status dijawab apa adanya', () => {
   assert.match(kata('aplikasinya error').teks, /sedang terkendala/);
 });
 
+test('Mode gangguan: keluhan error dan login dijawab dengan kabar gangguan', () => {
+  for (const [keluhan, maksud] of [['aplikasinya error terus', 'gangguan'], ['ga bisa login', 'login'], ['aku tidak bisa masuk', 'login'], ['gabisa masuk nih', 'login'], ['gk bisa masuk aplikasi', 'login']]) {
+    const { db, kata } = siapkan('akun_aktif');
+    assert.doesNotMatch(kata(keluhan).teks, /memang sedang terkendala/, `normal: ${keluhan}`);
+    E.ubahStatusAplikasi(db, 'gangguan');
+    const j = kata(keluhan);
+    assert.strictEqual(j.maksud, maksud, keluhan);
+    assert.match(j.teks, /memang sedang terkendala.*Data Kakak aman.*kabari di sini begitu aplikasinya normal/, keluhan);
+    assert.deepStrictEqual(j.tombol, ['Bicara dengan CS']);
+    assert.ok(kata('Bicara dengan CS').tiket);
+  }
+  assert.notStrictEqual(siapkan('akun_aktif').kata('saldo saya tidak bisa masuk').maksud, 'login');
+});
+
+test('Mode gangguan: tidak menjanjikan kabar kalau pengguna sudah STOP', () => {
+  const { db, p, kata } = siapkan('akun_aktif');
+  kata('STOP');
+  E.ubahStatusAplikasi(db, 'gangguan');
+  const j = kata('ga bisa login');
+  assert.doesNotMatch(j.teks, /Aku kabari/);
+  assert.deepStrictEqual(j.tombol, ['Izinkan pengingat', 'Bicara dengan CS']);
+  kata('Izinkan pengingat');
+  assert.strictEqual(p.izin_pesan.utility, true);
+  E.ubahStatusAplikasi(db, 'normal');
+  assert.ok(db.kotak_keluar.some((k) => k.id_samaran === 'u_8841' && /normal kembali/.test(k.teks)));
+});
+
+test('Mode gangguan: keluhan tetap dijawab di tengah Latihan Beli, latihannya tidak hilang', () => {
+  const { db, kata } = siapkan('dana_masuk');
+  kata('latihan');
+  E.ubahStatusAplikasi(db, 'gangguan');
+  assert.match(kata('aplikasinya error').teks, /memang sedang terkendala/);
+  assert.match(kata('CONTOH').teks, /berapa lot/);
+});
+
 test('Semua tombol yang ditawarkan bisa dijawab', () => {
   const kasus = [['data_belum_lengkap'], ['kyc_ditolak', 'FOTO_SILAU'], ['disetujui'], ['akun_aktif'], ['dana_masuk'], ['transaksi_pertama']];
   for (const [tahap, kode] of kasus) {

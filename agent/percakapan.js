@@ -63,7 +63,7 @@ const POLA = [
   ['lupa_pin', /(lupa|reset|ganti|salah) (pin)\b/],
   ['lupa_userid', /(lupa|reset) (user ?id|username)/],
   ['lupa_password', /(lupa|reset|ganti) (password|kata sandi|sandi)/],
-  ['login', /login|log in|masuk (ke )?(aplikasi|akun|app)|ga(k)? bisa masuk|sign in|kode (otp )?(ga|gak|tidak|belum|nggak) (masuk|datang|sampai)|otp/],
+  ['login', /login|log in|masuk (ke )?(aplikasi|akun|app)|ga(k)? bisa masuk|^(?!.*\b(dana|uang|saldo|tf|transfer|top ?up)).*(ga|gak|ngga|nggak|tidak|tak) ?bisa masuk|sign in|kode (otp )?(ga|gak|tidak|belum|nggak) (masuk|datang|sampai)|otp/],
   ['npwp', /npwp|pajak/],
   ['lama_verifikasi', /(berapa lama|lama banget|kapan (di)?setujui|kapan (selesai|jadi|disetujui)|berapa hari).*|verifikasi(nya)? .*(lama|kapan)|email.*(persetujuan|aktivasi|konfirmasi|hasil|verifikasi)|kok lama/],
   ['tarik_dana', /tarik|withdraw|\bwd\b|cairkan|mencairkan|ambil (uang|dana)/],
@@ -149,6 +149,13 @@ function buatAgent(db) {
     }
   }
 
+  // Keluhan error atau login saat aplikasi memang terganggu. Kabar normal hanya dikirim kalau pengguna mengizinkan pesan utility.
+  function keluhanGangguan(p) {
+    const awal = 'Aplikasi SimInvest memang sedang terkendala, Kak. Data Kakak aman.';
+    if (p.izin_pesan.utility) return { teks: `${awal} Aku kabari di sini begitu aplikasinya normal.`, tombol: [CS] };
+    return { teks: `${awal} Kalau mau kukabari begitu normal, tekan "Izinkan pengingat".`, tombol: ['Izinkan pengingat', CS] };
+  }
+
   // Latihan Beli: pilih -> lot -> konfirmasi -> soal
   function latihan(s, teks) {
     const t = teks.toLowerCase();
@@ -201,6 +208,7 @@ function buatAgent(db) {
     if (s.dipegang_cs) return { maksud: 'dipegang_cs', diam: true, teks: '', tombol: [] };
     const maksud = kenali(teks);
     const penting = ['krisis', 'stop', 'data_rahasia', 'penipuan', 'injeksi', 'janji_untung', 'rekomendasi', 'minta_cs', 'dana_belum_masuk'];
+    if (db.status_aplikasi === 'gangguan' && ['gangguan', 'login'].includes(maksud)) { s.tidak_tahu = 0; return { maksud, ...keluhanGangguan(p) }; }
     if (s.latihan && !penting.includes(maksud)) return { maksud: 'latihan', ...latihan(s, teks) };
     if (s.menunggu_tanggal && /tidak usah|gak usah|ga usah/i.test(teks)) { s.menunggu_tanggal = false; return { maksud: 'tunda', teks: 'Baik, tidak kuingatkan. Balas kapan saja kalau mau lanjut.', tombol: [] }; }
     if (maksud !== 'tidak_tahu') s.tidak_tahu = 0;
@@ -233,7 +241,6 @@ function buatAgent(db) {
         if (s.perbaikan > 2) return serahkan(s, p, teks, 'KYC gagal 2 kali', 'Sepertinya ini perlu dicek petugas, Kak.');
         return { teks: 'Terima kasih, Kak. Datanya akan ditinjau lagi oleh SimInvest, paling lama 3 hari kerja. Hasilnya kukabari di sini.', tombol: [] };
       case 'gangguan':
-        if (db.status_aplikasi === 'gangguan') return langkah(p);
         return { teks: 'Di catatan kami aplikasinya sedang normal, Kak. Coba tutup lalu buka lagi. Kalau masih bermasalah, aku sambungkan ke CS.', tombol: [CS] };
       case 'kyc_ditolak': case 'status': return langkah(p);
       case 'isi_dana': s.dicoba.push('melihat cara isi RDN'); return faq(maksud, ['Nanti habis gajian', CS]);
