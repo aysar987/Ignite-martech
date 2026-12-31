@@ -1,23 +1,55 @@
-/* Dipakai bersama oleh chat.html, dashboard.html, dan demo.html. */
+/* Dipakai bersama oleh chat.html, dashboard.html, dan demo.html. Semua warna ditulis di sini saja. */
 :root {
-  --hutan: #0b3a33; --hutan-2: #114a41; --mint: #bfe6d6; --mint-redup: #a9cbbf;
-  --kertas: #f2f6f4; --tinta: #0e2320; --redup: #4d625c; --garis: #cfdcd6;
-  --teal: #0b7765; --jingga: #ffb454;
+  /* Warna tim, dari sampul proposal */
+  --magenta: #cd48f2;  /* aksen kecil, bukan untuk teks */
+  --biru: #2d69df;     /* tombol utama, tautan, tab aktif */
+  --langit: #49a1e7;   /* grafik; teks di atasnya harus gelap */
+  --mint: #66deac;     /* selesai atau berhasil; teks di atasnya harus gelap */
+  --tinta: #0b1727; --redup: #4a5670;
+  --putih: #fff; --latar: #faf7fe;
+  /* Turunan */
+  --biru-tua: #1f4fb0; --biru-muda: #e6eefc; --langit-muda: #d3e7fa; --mint-muda: #d8f6e6;
+  --ungu: #b9a2f2; --toska: #6fe3dc; --kisi: rgb(73 190 170 / .2);
+  --garis: #e1e4ef; --garis-kuat: #7c87a3;
+  --peringatan: #a3311c; --peringatan-muda: #fdebe6;
+  --bayang: 0 24px 60px -24px rgb(31 48 110 / .38);
 }
 * { box-sizing: border-box; }
-body { margin: 0; font: 16px/1.5 Figtree, system-ui, sans-serif; color: var(--tinta); background: var(--kertas); }
+body { margin: 0; font: 16px/1.5 Figtree, system-ui, sans-serif; color: var(--tinta); background: var(--putih); }
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
-:focus-visible { outline: 3px solid var(--jingga); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--biru); outline-offset: 2px; }
 h1, h2, p { margin: 0; }
 [hidden] { display: none !important; }
 
-.kepala { background: var(--hutan); color: #fff; }
-.kepala > div { max-width: 1240px; margin: auto; padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 32px; }
-.kepala strong { font-size: 19px; font-weight: 650; }
-.kepala nav { display: flex; gap: 4px; margin-left: -12px; }
-.kepala a { color: var(--mint-redup); text-decoration: none; padding: 8px 12px; border-radius: 8px; }
-.kepala a:hover { color: #fff; }
-.kepala a[aria-current] { color: #fff; background: var(--hutan-2); }
-.kepala small { margin-left: auto; font-size: 14px; color: var(--mint-redup); }
-@media (max-width: 760px) { .kepala small { margin-left: 0; } .kepala > div { padding: 12px 16px; } }
+.kepala { background: var(--putih); border-bottom: 1px solid var(--garis); }
+.kepala > div { max-width: 1240px; margin: auto; padding: 0 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 32px; }
+.kepala img { display: block; width: auto; height: 46px; margin: 10px 0; }
+.kepala nav { display: flex; gap: 4px; align-self: stretch; }
+.kepala a { display: flex; align-items: center; min-height: 44px; padding: 0 12px; color: var(--redup); text-decoration: none; border-bottom: 3px solid transparent; border-top: 3px solid transparent; }
+.kepala a:hover { color: var(--tinta); }
+.kepala a[aria-current] { color: var(--biru); font-weight: 620; border-bottom-color: var(--biru); }
+.kepala a:focus-visible { outline-offset: -3px; }
+.kepala small { margin-left: auto; font-size: 14px; color: var(--redup); }
+
+/* Area pembuka: pola kotak dan sapuan warna dari sampul. Jangan dipakai di belakang chat, grafik, atau tabel. */
+.pembuka { position: relative; isolation: isolate; overflow: hidden; background: var(--latar); }
+.pembuka::before, .pembuka::after { content: ""; position: absolute; z-index: -1; pointer-events: none; }
+.pembuka::before {
+  right: 2%; top: -50%; width: 300px; height: 200%; transform: rotate(32deg); opacity: .62; filter: blur(22px);
+  background: linear-gradient(var(--ungu) 22%, var(--langit) 48%, var(--toska) 74%);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%, #000 60%, transparent); mask-image: linear-gradient(90deg, transparent, #000 45%, #000 60%, transparent);
+}
+.pembuka::after {
+  inset: 0; background-size: 44px 44px;
+  background-image: radial-gradient(circle at 21.5px 21.5px, var(--kisi) 2.5px, transparent 3px), linear-gradient(transparent 21px, var(--kisi) 21px 22px, transparent 22px), linear-gradient(90deg, transparent 21px, var(--kisi) 21px 22px, transparent 22px);
+}
+
+@media (max-width: 760px) {
+  .kepala > div { padding: 0 16px; gap: 0 14px; }
+  .kepala img { height: 38px; }
+  .kepala a { padding: 0 8px; font-size: 15px; }
+  .kepala small { margin: 0; padding: 0 0 10px; width: 100%; font-size: 13px; }
+  .pembuka::before { right: -22%; width: 220px; opacity: .4; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

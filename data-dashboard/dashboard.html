@@ -7,59 +7,70 @@
 <link rel="stylesheet" href="../ui/font.css">
 <link rel="stylesheet" href="../ui/gaya.css">
 <style>
-.atas { background: var(--hutan); color: #fff; padding: 14px 0 30px; }
+.atas { padding: 26px 0 40px; border-bottom: 1px solid var(--garis); }
 .lebar { max-width: 1240px; margin: auto; padding: 0 24px; }
 .judul { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px 24px; }
-h1 { font-size: 21px; font-weight: 620; }
-.sim { background: var(--jingga); color: #2b1a00; font-weight: 700; font-size: 14px; padding: 3px 10px; border-radius: 6px; margin-left: 12px; white-space: nowrap; }
-fieldset { border: 0; margin: 0; padding: 4px; display: flex; background: #072c27; border-radius: 12px; }
-fieldset label { position: relative; padding: 8px 15px; border-radius: 9px; cursor: pointer; color: var(--mint-redup); }
+h1 { font-size: 21px; font-weight: 640; }
+.sim { background: var(--tinta); color: var(--putih); font-weight: 700; font-size: 14px; padding: 4px 10px; border-radius: 6px; margin-left: 12px; white-space: nowrap; }
+fieldset { border: 1px solid var(--garis-kuat); margin: 0; padding: 3px; display: flex; background: var(--putih); border-radius: 13px; min-width: 0; }
+fieldset label { position: relative; padding: 8px 15px; border-radius: 9px; cursor: pointer; }
+fieldset label:hover { background: var(--biru-muda); }
 fieldset input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-fieldset label:has(:checked) { background: #fff; color: var(--tinta); font-weight: 620; }
-fieldset label:has(:focus-visible) { outline: 3px solid var(--jingga); outline-offset: 2px; }
-#temuan { font-size: clamp(27px, 3.4vw, 44px); line-height: 1.12; font-weight: 570; max-width: 22em; margin: 34px 0 6px; text-wrap: balance; }
-#temuan b { color: var(--jingga); font-weight: 620; }
-#tindak { color: var(--mint); font-size: 17px; min-height: 1.5em; }
-.aliran { margin-top: 30px; }
+fieldset label:has(:checked) { background: var(--biru); color: var(--putih); font-weight: 620; }
+fieldset label:has(:focus-visible) { outline: 3px solid var(--biru); outline-offset: 2px; }
+#temuan { font-size: clamp(30px, 4vw, 54px); line-height: 1.12; font-weight: 620; max-width: 17em; margin: 44px 0 14px; text-wrap: balance; }
+#temuan b { font-weight: 700; text-decoration: underline var(--magenta) .1em; text-underline-offset: .14em; text-decoration-skip-ink: none; }
+#tindak { font-size: 18px; min-height: 1.5em; }
+.aliran { margin-top: 34px; }
 .tahap, .hilang { display: grid; grid-template-columns: repeat(5, 1fr); }
-.tahap div { padding-right: 12px; } .tahap strong { display: block; font-size: 32px; line-height: 1.15; font-weight: 600; font-variant-numeric: tabular-nums; }
-.tahap span { display: block; } .tahap small { font-size: 14px; color: var(--mint-redup); } .tahap i { display: none; }
+.tahap div { padding-right: 12px; } .tahap strong { display: block; font-size: 34px; line-height: 1.15; font-weight: 640; font-variant-numeric: tabular-nums; }
+.tahap span { display: block; font-weight: 620; } .tahap small { font-size: 14px; color: var(--redup); } .tahap i { display: none; }
 #sungai { display: block; width: 100%; height: 250px; margin: 14px 0 8px; }
-.hilang div { font-size: 15px; color: var(--mint-redup); padding: 0 16px 0 5%; } .hilang b { color: #fff; font-size: 18px; font-variant-numeric: tabular-nums; }
-.hilang .puncak, .hilang .puncak b { color: var(--jingga); }
-.bawah { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 56px; padding-top: 34px; padding-bottom: 20px; }
-h2 { font-size: 20px; font-weight: 620; margin-bottom: 16px; }
+.batas { fill: var(--tinta); } .arus { fill: var(--langit); } .sampai { fill: var(--mint); } .lepas { fill: var(--langit-muda); } .lepas.puncak { fill: var(--magenta); }
+.hilang div { font-size: 15px; color: var(--redup); padding: 0 16px 0 5%; } .hilang b { color: var(--tinta); font-size: 18px; font-variant-numeric: tabular-nums; }
+.hilang .puncak { color: var(--tinta); font-weight: 650; }
+.hilang .puncak::before { content: ""; display: inline-block; width: 11px; height: 11px; border-radius: 3px; background: var(--magenta); margin-right: 7px; }
+.bawah { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 56px; margin-top: 44px; padding-bottom: 20px; }
+h2 { font-size: 20px; font-weight: 640; margin-bottom: 16px; }
 .alasan { margin: 0 0 16px; } .alasan div { display: flex; justify-content: space-between; } .alasan span { font-weight: 650; font-variant-numeric: tabular-nums; }
-.batang { display: block; height: 10px; border-radius: 0 4px 4px 0; background: var(--teal); margin-top: 5px; }
-.geser { overflow-x: auto; }
+.batang { display: block; height: 10px; border-radius: 0 4px 4px 0; background: var(--langit); margin-top: 5px; }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-th, td { text-align: right; padding: 11px 8px; border-bottom: 1px solid var(--garis); white-space: nowrap; } th { font-size: 14px; font-weight: 500; color: var(--redup); }
-th:first-child, th:last-child { text-align: left; } th:first-child { padding-left: 0; } th:last-child, .hasil { padding-left: 32px; } tbody th { font-size: 16px; color: var(--tinta); padding-left: 0; }
-.hasil { min-width: 190px; } .hasil div { display: flex; align-items: center; gap: 10px; font-weight: 650; } .hasil .batang { margin: 0; background: #9fb8af; }
-.pilih th, .pilih td { font-weight: 650; } .pilih .batang { background: var(--teal); }
-.ket { font-size: 14px; color: var(--redup); padding-bottom: 28px; }
+.geser { overflow-x: auto; }
+th, td { text-align: right; padding: 12px 8px; border-bottom: 1px solid var(--garis); white-space: nowrap; } th { font-size: 14px; font-weight: 500; color: var(--redup); }
+th:first-child, th:last-child { text-align: left; } th:first-child { padding-left: 0; } th:last-child, .hasil { padding-left: 32px; } tbody th { font-size: 16px; color: var(--tinta); }
+.hasil { min-width: 190px; } .hasil div { display: flex; align-items: center; gap: 10px; font-weight: 650; } .hasil .batang { margin: 0; }
+.pilih th, .pilih td { font-weight: 700; } .pilih .batang { background: var(--biru); }
+.ket { font-size: 14px; color: var(--redup); margin-bottom: 32px; }
 @media (max-width: 760px) {
-  .lebar { padding: 0 16px; } .sim { margin: 6px 0 0; display: table; } #temuan { margin-top: 24px; } .bawah { grid-template-columns: minmax(0, 1fr); gap: 32px; padding-top: 26px; }
-  fieldset { width: 100%; } fieldset label { flex: 1; padding: 8px 6px; text-align: center; font-size: 14px; }
+  .lebar { padding: 0 16px; } .atas { padding: 18px 0 28px; } .sim { margin: 8px 0 0; display: table; } #temuan { margin-top: 28px; } .bawah { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  fieldset { width: 100%; } fieldset label { flex: 1; padding: 8px 4px; text-align: center; font-size: 14px; }
   #sungai, .hilang { display: none; }
-  .tahap { grid-template-columns: 1fr; gap: 12px; } .tahap div { display: grid; grid-template-columns: 1fr auto; padding: 0; } .tahap strong { font-size: 22px; grid-area: 1 / 2; } .tahap small { grid-column: 1 / -1; }
-  .tahap i { display: block; height: 10px; background: var(--mint); border-radius: 0 4px 4px 0; grid-column: 1 / -1; margin-top: 4px; }
+  .tahap { grid-template-columns: 1fr; gap: 14px; } .tahap div { display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 0; } .tahap strong { font-size: 22px; grid-area: 1 / 2; } .tahap small { grid-column: 1 / -1; }
+  .tahap i { display: block; height: 10px; background: var(--langit); border-radius: 0 4px 4px 0; grid-column: 1 / -1; margin-top: 4px; }
+  .tahap div:last-child i { background: var(--mint); }
+  /* Tabel menjadi daftar per kelompok supaya tidak perlu digeser */
+  thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  table, tbody, tr, tbody th, td { display: block; } tr { padding: 14px 0; border-bottom: 1px solid var(--garis); }
+  tbody th, td, .hasil { padding: 3px 0; border: 0; } tbody th { font-weight: 650; }
+  td { display: flex; justify-content: space-between; } td::before { color: var(--redup); font-weight: 400; }
+  td:nth-child(2)::before { content: "Disetujui"; } td:nth-child(3)::before { content: "Akun aktif"; } td:nth-child(4)::before { content: "Top up"; } td:nth-child(5)::before { content: "Transaksi"; }
+  .hasil { display: block; text-align: left; } .hasil::before { content: "Selesai KYC sampai transaksi"; }
 }
 </style>
 </head>
 <body>
-<header class="kepala" id="kepala" hidden><div><strong>Ignite Agent</strong>
-  <nav aria-label="Halaman"><a href="/chat">Percakapan</a><a href="/dashboard" aria-current="page">Dashboard</a><a href="/">API</a></nav>
+<header class="kepala" id="kepala"><div><img src="../ui/aset/ignite-logo.png" alt="Ignite Agent" width="1200" height="475">
+  <nav id="navigasi" aria-label="Halaman" hidden><a href="/chat">Percakapan</a><a href="/dashboard" aria-current="page">Dashboard</a><a href="/">API</a></nav>
   <small id="demo" role="status"></small></div></header>
 <main>
-  <section class="atas"><div class="lebar">
+  <section class="atas pembuka"><div class="lebar">
     <div class="judul"><h1>Dashboard Funnel Ignite Agent <span class="sim">DATA SIMULASI</span></h1>
       <fieldset id="kelompok" aria-label="Kelompok pilot"><label><input type="radio" name="k" value="Ignite Agent" checked>Ignite Agent</label><label><input type="radio" name="k" value="Pengingat biasa">Pengingat biasa</label><label><input type="radio" name="k" value="Tanpa pesan">Tanpa pesan</label></fieldset></div>
     <p id="temuan" aria-live="polite">data_simulasi.js atau folder ui tidak ditemukan.</p><p id="tindak"></p>
-    <div class="aliran"><div class="tahap" id="tahap"></div>
-      <svg id="sungai" viewBox="0 0 1200 250" preserveAspectRatio="none" aria-hidden="true"></svg>
-      <div class="hilang" id="hilang"></div></div>
   </div></section>
+  <section class="lebar aliran" aria-label="Funnel"><div class="tahap" id="tahap"></div>
+    <svg id="sungai" viewBox="0 0 1200 250" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <div class="hilang" id="hilang"></div></section>
   <div class="lebar bawah">
     <section><h2>Alasan KYC belum disetujui (orang)</h2><div id="alasan"></div></section>
     <section><h2>Tiga kelompok pilot, masing-masing 1.000 orang</h2><div class="geser" tabindex="0" role="region" aria-label="Tabel perbandingan kelompok"><table>
@@ -82,11 +93,11 @@ const persen = (a, b, d = 0) => b ? (a / b * 100).toLocaleString('id-ID', { mini
 function sungai(c, puncak) {
   const kolom = 240, tinggi = (n) => n / c[0] * 165;
   return c.map((n, i) => {
-    const x = i * kolom, h = tinggi(n), batang = `<rect x="${x}" width="10" height="${h}" fill="#fff"/>`;
-    if (i === c.length - 1) return batang + `<rect x="${x + 10}" width="${kolom - 10}" height="${h}" fill="#4fa08d"/>`;
+    const x = i * kolom, h = tinggi(n), batang = `<rect x="${x}" width="10" height="${h}" class="batas"/>`;
+    if (i === c.length - 1) return batang + `<rect x="${x + 10}" width="${kolom - 10}" height="${h}" class="sampai"/>`;
     const h2 = tinggi(c[i + 1]), tebal = h - h2, tepi = x + 60 + tebal;
-    return `<rect x="${x + 10}" width="${kolom - 10}" height="${h2}" fill="#2b7a6b"/>` +
-      `<path d="M${x + 10} ${h2} H${x + 40} C${tepi} ${h2} ${tepi} ${h2 + 20} ${tepi} 250 H${x + 60} C${x + 60} ${h + 20} ${x + 60} ${h} ${x + 30} ${h} H${x + 10} Z" fill="${i === puncak ? '#ffb454' : '#5c8a7e'}"/>` + batang;
+    return `<rect x="${x + 10}" width="${kolom - 10}" height="${h2}" class="arus"/>` +
+      `<path d="M${x + 10} ${h2} H${x + 40} C${tepi} ${h2} ${tepi} ${h2 + 20} ${tepi} 250 H${x + 60} C${x + 60} ${h + 20} ${x + 60} ${h} ${x + 30} ${h} H${x + 10} Z" class="lepas${i === puncak ? ' puncak' : ''}"/>` + batang;
   }).join('');
 }
 function tampilkan() {
@@ -118,7 +129,7 @@ async function sambungkan() {
 }
 $('kelompok').onchange = tampilkan; tampilkan();
 // Dibuka langsung dari folder: tetap memakai data simulasi saja, tanpa navigasi.
-if (location.protocol.startsWith('http')) { $('kepala').hidden = false; sambungkan(); setInterval(sambungkan, 2000); }
+if (location.protocol.startsWith('http')) { $('navigasi').hidden = false; sambungkan(); setInterval(sambungkan, 2000); }
 </script>
 </body>
 </html>

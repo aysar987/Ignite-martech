@@ -12,6 +12,8 @@ const BERKAS = {
   '/ui/gaya.css': ['ui/gaya.css', 'text/css'],
   '/ui/font.css': ['ui/font.css', 'text/css'],
   '/ui/funnel.js': ['ui/funnel.js', 'text/javascript'],
+  '/ui/aset/ignite-logo.png': ['ui/aset/ignite-logo.png', 'image/png'],
+  '/ui/aset/ignite-maskot.png': ['ui/aset/ignite-maskot.png', 'image/png'],
 };
 
 function buatAplikasi() {
@@ -30,7 +32,7 @@ function buatAplikasi() {
     }
     if (req.method === 'GET' && Object.hasOwn(BERKAS, pathname)) {
       const [berkas, tipe] = BERKAS[pathname];
-      res.writeHead(200, { 'Content-Type': `${tipe}; charset=utf-8` });
+      res.writeHead(200, { 'Content-Type': tipe.startsWith('text/') ? `${tipe}; charset=utf-8` : tipe });
       return res.end(fs.readFileSync(path.join(__dirname, berkas)));
     }
     if (req.method === 'GET' && pathname === '/api/tiket') return jawab(200, db.tiket);

@@ -2,18 +2,28 @@
 <html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ignite Agent: API tiruan</title>
 <link rel="stylesheet" href="/ui/font.css"><link rel="stylesheet" href="/ui/gaya.css">
 <style>
-body{margin:0;font-family:Figtree,system-ui,sans-serif}
-main{max-width:1240px;margin:auto;padding:32px 24px 48px}
-h1{margin:0 0 6px;font-size:34px;line-height:1.15;font-weight:580}h2{font-size:20px;font-weight:620;margin:36px 0 8px}
-.aksi{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 8px}
-.aksi button{padding:10px 15px;min-height:42px;border:1px solid #7f9d94;border-radius:10px;background:#fff;cursor:pointer}.aksi button:hover{background:#dfeae5}
+main{max-width:1240px;margin:auto;padding:40px 24px 64px}
+h1{font-size:32px;line-height:1.15;font-weight:640;margin-bottom:10px}h2{font-size:20px;font-weight:640;margin:44px 0 10px}
+.aksi{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0}
+.aksi button{padding:10px 16px;min-height:44px;border:1px solid var(--garis-kuat);border-radius:10px;background:var(--putih)}.aksi button:hover{background:var(--biru-muda);border-color:var(--biru)}
 .gulir{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}
-th,td{padding:11px 16px 11px 0;text-align:left;vertical-align:top;border-bottom:1px solid #cfdcd6}th{font-size:14px;font-weight:500;color:#4d625c;white-space:nowrap}
-td:first-child{font-weight:620;white-space:nowrap}
-pre{background:#0b3a33;color:#dff3eb;padding:18px;border-radius:12px;font-size:14px;white-space:pre-wrap;margin:0}
-#status{font-weight:650}#status.gangguan{color:#a33a12}
+th,td{padding:12px 18px 12px 0;text-align:left;vertical-align:top;border-bottom:1px solid var(--garis)}th{font-size:14px;font-weight:500;color:var(--redup);white-space:nowrap}
+td:first-child{font-weight:640;white-space:nowrap}
+pre{background:var(--latar);border:1px solid var(--garis);padding:18px;border-radius:10px;font:14px/1.55 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+#status{display:inline-block;font-weight:650;padding:1px 10px;border-radius:6px}#status.normal{background:var(--mint)}#status.gangguan{background:var(--peringatan-muda);color:var(--peringatan)}
+.kosong{display:none;align-items:center;gap:14px;color:var(--redup)}.kosong img{width:40px;height:48px;object-fit:contain}
+.gulir:has(#keluar:empty){display:none}.gulir:has(#keluar:empty)+.kosong{display:flex}
+@media (max-width:760px){
+main{padding:26px 16px 48px}h1{font-size:27px}
+/* Tabel menjadi daftar per baris supaya tidak perlu digeser */
+thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+table,tbody,tr{display:block}tr{padding:12px 0;border-bottom:1px solid var(--garis)}
+td,td:first-child{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;padding:3px 0;border:0;overflow-wrap:anywhere;white-space:normal}td::before{color:var(--redup);font-weight:400}
+#pengguna td:nth-child(1)::before,#keluar td:nth-child(3)::before{content:"id_samaran"}#pengguna td:nth-child(2)::before{content:"tahap"}#pengguna td:nth-child(3)::before{content:"kode_alasan"}#pengguna td:nth-child(4)::before{content:"dana_masuk"}#pengguna td:nth-child(5)::before{content:"izin utility / marketing"}#pengguna td:nth-child(6)::before{content:"aksi Ignite Agent"}
+#keluar td:nth-child(1)::before{content:"id"}#keluar td:nth-child(2)::before{content:"kanal"}#keluar td:nth-child(4)::before{content:"teks"}
+}
 </style>
-<header class="kepala"><div><strong>Ignite Agent</strong><nav aria-label="Halaman"><a href="/chat">Percakapan</a><a href="/dashboard">Dashboard</a><a href="/" aria-current="page">API</a></nav><small>Data simulasi. Tidak ada pesan yang benar-benar dikirim.</small></div></header>
+<header class="kepala"><div><img src="/ui/aset/ignite-logo.png" alt="Ignite Agent" width="1200" height="475"><nav aria-label="Halaman"><a href="/chat">Percakapan</a><a href="/dashboard">Dashboard</a><a href="/" aria-current="page">API</a></nav><small>Data simulasi. Tidak ada pesan yang benar-benar dikirim.</small></div></header>
 <main>
 <h1>API tiruan dan mesin tahap</h1>
 <p>Status aplikasi SimInvest: <span id="status"></span></p>
@@ -26,6 +36,7 @@ pre{background:#0b3a33;color:#dff3eb;padding:18px;border-radius:12px;font-size:1
 <div class="gulir"><table><thead><tr><th>id_samaran</th><th>tahap</th><th>kode_alasan</th><th>dana_masuk</th><th>izin utility / marketing</th><th>aksi Ignite Agent</th></tr></thead><tbody id="pengguna"></tbody></table></div>
 <h2>Kotak keluar (simulasi)</h2>
 <div class="gulir"><table><thead><tr><th>id</th><th>kanal</th><th>id_samaran</th><th>teks</th></tr></thead><tbody id="keluar"></tbody></table></div>
+<div class="kosong"><img src="/ui/aset/ignite-maskot.png" alt="" width="504" height="608"><p>Belum ada pesan. Tekan Mode gangguan untuk melihat pengumuman yang dikirim.</p></div>
 <h2>Respons GET /api/pengguna/u_8841/status</h2>
 <pre id="contoh"></pre>
 </main>
